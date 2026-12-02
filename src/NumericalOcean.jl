@@ -3,7 +3,7 @@ module NumericalOcean
 export auto_config_directories!,
        ORCA1, ORCA025, ORCA12,
        forced_ocean_simulation,
-       MaunaLoaCO₂,
+       MaunaLoaCO₂, GCBCO₂,
        PrescribedChlorophyllAttenuation,
        seawifs_chlorophyll_climatology,
        GaussianInjection, GaussianInjectionLowMemory,
@@ -35,6 +35,7 @@ include("interpolated_iron_dust.jl")
 include("biogeochemistry.jl")
 include("light_attenuation.jl")
 include("mauna_loa.jl")
+include("gcb_co2.jl")
 include("alkalinity_injection.jl")
 include("construct_model.jl")
 include("diagnostics.jl")
