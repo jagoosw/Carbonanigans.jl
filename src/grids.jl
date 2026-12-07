@@ -60,17 +60,24 @@ const ORCA1_STRAITS = (lombok      = (longitude = 115.5, latitude = -8.5, width 
                        gibraltar   = (longitude = -5.4,  latitude = 36.2, width = 13e3),
                        dardanelles = (longitude = 26.9,  latitude = 40.3, depth = 30))
 
-function ORCA1(arch; Nz = 70, Δz_top = 1.5, depth = 5500, Δzmax = nothing,
+# The vertical grid of the OAEMIP historical runs: 100 levels to 5500 m, 1.5 m at the surface, stretching by 7.49 % a
+# level to at most 100 m. `Nz` has to be the number of levels `z` has; the 70 levels of NumericalOcean 0.2 are
+# `Nz = 70, z = OMIPSimulations.omip_vertical_discretization(70, 5500; surface_grid_size = 1.5)`
+function ORCA1(arch; Nz = 100,
+                     z = ReferenceToStretchedDiscretization(extent = 5500,
+                                                            constant_spacing = 1.5,
+                                                            constant_spacing_extent = 1.5,
+                                                            maximum_spacing = 100,
+                                                            stretching = LinearStretching(0.0749),
+                                                            rounding_digits = 4,
+                                                            mutable = true),
                      immersed_bottom = GridFittedBottom, minimum_depth = 0,
                      straits = ORCA1_STRAITS)
-
-    z_faces = omip_vertical_discretization(Nz, depth; surface_grid_size = Δz_top,
-                                                       maximum_grid_size = Δzmax)
 
     grid = ORCAGrid(arch;
                     dataset = ORCAOne(),
                     Nz,
-                    z = z_faces,
+                    z,
                     halo = (8, 8, 8),
                     with_bathymetry = true,
                     immersed_bottom,

@@ -71,7 +71,7 @@ if RUN_ORCA_TESTS
         grid = ORCA1(CPU())
         @test grid isa GO.ORCA1GRID
         @test !(grid isa GO.ORCATPivotGRID)
-        @test size(grid, 3) == 70
+        @test size(grid, 3) == 100
         @test GO.default_Δt(grid) == 90minutes
         @test GO.default_barotropic_substeps(grid) == 300
         @test !GO.is_orca_quarter(grid)

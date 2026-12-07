@@ -13,6 +13,9 @@ using Oceananigans.OutputReaders: FieldTimeSeries, Clamp
 
 const GCB_CO2_COLUMNS = (deseasonalised = 4, with_seasonal_cycle = 5)
 
+"The monthly record in this repository (data/gcb_atmospheric_co2, with a note of its sources)"
+const gcb_co2_record = joinpath(@__DIR__, "..", "data", "gcb_atmospheric_co2", "gcb_co2_reconstructed_monthly.txt")
+
 """
     read_gcb_co2(path, column = :deseasonalised)
 
@@ -60,7 +63,7 @@ end
 
 """
     GCBCO₂(architecture = CPU();
-           path,
+           path = NumericalOcean.gcb_co2_record,
            start_date,
            end_date,
            column = :deseasonalised,
@@ -86,8 +89,9 @@ tracers = (; pCO₂ = xCO₂) # for the prescribed atmosphere
 The record is a monthly reconstruction of the global-mean atmospheric xCO₂ which the Global
 Carbon Budget gives its ocean models (the TRENDY/GCB input, whose own file is annual), from
 January 1750: Joos and Spahni (2008) to 1956, the Scripps Mauna Loa record less 0.235 ppm for
-1959--1979, and the NOAA/GML global marine boundary layer mean from 1980. The file is not part
-of this package and is not downloaded: `path` is required. Values are **dry-air mole fractions
+1959--1979, and the NOAA/GML global marine boundary layer mean from 1980. The record to 2025 is
+in this repository (`NumericalOcean.gcb_co2_record`, with a note of its sources) and is the
+default `path`. Values are **dry-air mole fractions
 in ppm** (µmol/mol). They are *not* partial pressures: no sea-level-pressure or water-vapour
 correction is applied.
 
@@ -110,7 +114,7 @@ run therefore has that month's value.
 Keyword Arguments
 =================
 
-- `path`: the monthly text file of the record (required). Lines starting with `#` are comments;
+- `path`: the monthly text file of the record. Default: `NumericalOcean.gcb_co2_record`. Lines starting with `#` are comments;
           the columns are `year month decimal_year deseasonalised with_seasonal_cycle`.
 - `start_date`: the date corresponding to model time zero (required).
 - `end_date`: the end of the run (required). It must be in a later month than `start_date`.
@@ -119,7 +123,7 @@ Keyword Arguments
 - `FT`: element type of the returned series. Default: `Float64`.
 """
 function GCBCO₂(architecture::AbstractArchitecture = CPU();
-                path,
+                path = gcb_co2_record,
                 start_date,
                 end_date,
                 column = :deseasonalised,

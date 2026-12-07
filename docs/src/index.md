@@ -20,12 +20,12 @@ and add the branches along with NumericalOcean:
 ```julia
 julia> using Pkg
 
-julia> Pkg.add([PackageSpec(url="https://github.com/NumericalEarth/NumericalEarth.jl.git", rev="jsw/omip-bgc"),
-                PackageSpec(url="https://github.com/NumericalEarth/NumericalEarth.jl.git", rev="jsw/omip-bgc", subdir="experiments/OMIPSimulations"),
-                PackageSpec(url="https://github.com/Clima/Oceananigans.jl.git", rev="jsw/for-oaemip"),
-                PackageSpec(url="https://github.com/jagoosw/ClimaSeaIce.jl.git", rev="jsw/for-oaemip"),
-                PackageSpec(url="https://github.com/OceanBioME/OceanBioME.jl.git", rev="jsw/for-oaemip"),
-                PackageSpec(url="https://github.com/clima/SeawaterPolynomials.jl.git", rev="ss/conversion-functions"),
+julia> Pkg.add([PackageSpec(url="https://github.com/NumericalEarth/NumericalEarth.jl.git", rev="7bf7d1bf4bef5499bd0d0a3cf11c5a0ab1dc192c"),
+                PackageSpec(url="https://github.com/NumericalEarth/NumericalEarth.jl.git", rev="475239af6136de79865e56579d699791e17636ac", subdir="experiments/OMIPSimulations"),
+                PackageSpec(url="https://github.com/Clima/Oceananigans.jl.git", rev="bcf12cd43063ea229b8b7b6f3e20e62ead813e41"),
+                PackageSpec(url="https://github.com/jagoosw/ClimaSeaIce.jl.git", rev="eb066d0dcc0ef3a0ba3afe298d36223bbc3612e6"),
+                PackageSpec(url="https://github.com/OceanBioME/OceanBioME.jl.git", rev="13e431ca2756a766f3991bfca9c79c7d9aae2224"),
+                PackageSpec(url="https://github.com/clima/SeawaterPolynomials.jl.git", rev="b0e4297d89772171574210c9fbdd7703f40450ba"),
                 PackageSpec(url="https://github.com/jagoosw/NumericalOcean", rev="v0.1.0")])
 ```
 

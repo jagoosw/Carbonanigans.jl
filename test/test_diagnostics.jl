@@ -1,7 +1,7 @@
 # add_output_writer!: synchronous and asynchronous writers on a small model
 
 using JLD2: jldopen
-using OMIPSimulations: AsyncJLD2Writer
+using NumericalOcean: AsyncJLD2Writer
 
 function output_writer_test_simulation(dir)
     grid = RectilinearGrid(size = (2, 2, 2), extent = (1, 1, 1))

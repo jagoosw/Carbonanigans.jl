@@ -1,11 +1,11 @@
 # Biogeochemistry
 
-[`forced_ocean_simulation`](@ref) tries to automatically set up the additional features needed for biogeochemistry: rivers, dust, and gas exchange.
+[`forced_ocean_simulation`](@ref) tries to automatically set up the additional features needed for biogeochemistry: rivers, iron sources, and gas exchange. Its defaults, and those of `oaemip_biogeochemistry(grid)`, are the configuration of the OAEMIP historical runs' preindustrial spin-up.
 
 - If you `using OceanBioME`, a `NumericalEarth` extension is loaded that automatically sets up ``CO_2`` and ``O_2`` gas exchange.
-- River loads are added from [RivR2O](https://zenodo.org/records/14889524), co-located with the land model river mouths.
-- Dust is supplied by [UnifiedBGC](https://roms-tools.readthedocs.io/en/latest/datasets_overview.html#unified-bgc-dataset) from ROMS-tools.
-- BGC tracers are also initialised from UnifiedBGC.
+- River loads are the 1901--1910 mean of the corrected [RivR2O](https://zenodo.org/records/14889524) files (`scripts/rivers`), co-located with the land model river mouths.
+- Iron comes from CESM2's CMIP6 aerosol deposition of 1849 (dissolving dust and a bioavailable surface flux) and a sedimentary source.
+- BGC tracers are initialised from [UnifiedBGC](https://roms-tools.readthedocs.io/en/latest/datasets_overview.html#unified-bgc-dataset) from ROMS-tools.
 
 For example, to set up an equivalent of the [MITgcm DIC package](https://mitgcm.readthedocs.io/en/latest/phys_pkgs/dic.html), which tracks ``PO_4``, ``Fe``, ``DOP``, ``DIC``, ``Alk`` and ``O_2``, with Mauna Loa atmospheric ``pCO_2``:
 

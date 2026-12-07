@@ -20,12 +20,12 @@ This repo depends on un-released branches of Oceananigans, ClimaSeaIce, OceanBio
 
 julia> using Pkg
 
-julia> Pkg.add([PackageSpec(url="https://github.com/NumericalEarth/NumericalEarth.jl.git", rev="jsw/omip-bgc"),
-                PackageSpec(url="https://github.com/NumericalEarth/NumericalEarth.jl.git", rev="jsw/omip-bgc", subdir="experiments/OMIPSimulations"),
-                PackageSpec(url="https://github.com/Clima/Oceananigans.jl.git", rev="jsw/for-oaemip"),
-                PackageSpec(url="https://github.com/jagoosw/ClimaSeaIce.jl.git", rev="jsw/for-oaemip"),
-                PackageSpec(url="https://github.com/OceanBioME/OceanBioME.jl.git", rev="jsw/for-oaemip"),
-                PackageSpec(url="https://github.com/clima/SeawaterPolynomials.jl.git", rev="ss/conversion-functions"),
+julia> Pkg.add([PackageSpec(url="https://github.com/NumericalEarth/NumericalEarth.jl.git", rev="7bf7d1bf4bef5499bd0d0a3cf11c5a0ab1dc192c"),
+                PackageSpec(url="https://github.com/NumericalEarth/NumericalEarth.jl.git", rev="475239af6136de79865e56579d699791e17636ac", subdir="experiments/OMIPSimulations"),
+                PackageSpec(url="https://github.com/Clima/Oceananigans.jl.git", rev="bcf12cd43063ea229b8b7b6f3e20e62ead813e41"),
+                PackageSpec(url="https://github.com/jagoosw/ClimaSeaIce.jl.git", rev="eb066d0dcc0ef3a0ba3afe298d36223bbc3612e6"),
+                PackageSpec(url="https://github.com/OceanBioME/OceanBioME.jl.git", rev="13e431ca2756a766f3991bfca9c79c7d9aae2224"),
+                PackageSpec(url="https://github.com/clima/SeawaterPolynomials.jl.git", rev="b0e4297d89772171574210c9fbdd7703f40450ba"),
                 PackageSpec(url="https://github.com/jagoosw/GlobalOcean", rev="v0.1.0")])
 ```
 The branches have to be added first, in the same call or before `NumericalOcean`, because Pkg ignores the `[sources]` in NumericalOcean's `Project.toml` when it is installed as a package, and `OMIPSimulations` and some dependencies are not registered.
@@ -34,6 +34,9 @@ This puts Oceananigans, OceanBioME and NumericalEarth in your project, so they c
 julia> Pkg.add("CUDA")
 ```
 Alternatively, clone this repo and use it as the project (`julia --project=. -e 'using Pkg; Pkg.instantiate()'`), where its `[sources]` are used directly.
+
+### The versions of the OAEMIP historical runs
+The commits above (and in the `[sources]` of `Project.toml`) are those the OAEMIP historical runs were made with. `Manifest-oaemip-historical.toml` is the manifest of the environment those runs resolved on the cluster, as it was there (Julia 1.12.5), and is the record of every other package's version. It is the manifest of the run scripts' project rather than of this package, so it lists NumericalOcean itself, and its `repo-url`s and `path`s for Oceananigans, ClimaSeaIce, OceanBioME, NumericalEarth and OMIPSimulations are the cluster's local clones of the repositories named above, at the same commits.
 ## Physics only setup
 As shown in `examples/1degree.jl`, the default configuration is an ocean-sea ice model model forced with JRA55 atmosphere and land, configured to setup (semi)-validated closures.
 The model is initialised with WOA climatology temperature and salinity, and ECCO sea ice concentration and thickness.
@@ -70,11 +73,11 @@ simulation = forced_ocean_simulation(grid;
 Please see the `forced_ocean_simulation` docstring for details, documentation to follow.
 
 ## Biogeochemistry
-`forced_ocean_simulation` tried to automatically setup the necessary additional features for biogeochemistry: rivers, dust, and gas exchange.
+`forced_ocean_simulation` tries to automatically set up the additional features needed for biogeochemistry: rivers, iron sources, and gas exchange. Its defaults, and those of `oaemip_biogeochemistry(grid)`, are the configuration of the OAEMIP historical runs' preindustrial spin-up.
 If you `using OceanBioME` a `NumericalEarth` extension is loaded that automatically sets up $CO_2$ and $O_2$ gas exchange.
-River loads are added from RivR2O co-located with the land model river mouths.
-Dust is supplied by [UnifiedBGC](https://roms-tools.readthedocs.io/en/latest/datasets_overview.html#unified-bgc-dataset) from ROMS-tools.
-BGC tracers are also initialised from UnifiedBGC.
+River loads are the 1901--1910 mean of the corrected RivR2O files (`scripts/rivers`), co-located with the land model river mouths.
+Iron comes from CESM2's CMIP6 aerosol deposition of 1849 (dissolving dust and a bioavailable surface flux) and a sedimentary source.
+BGC tracers are initialised from [UnifiedBGC](https://roms-tools.readthedocs.io/en/latest/datasets_overview.html#unified-bgc-dataset) from ROMS-tools.
 For example setting up an equivalent to the [MITgcm DIC package](https://mitgcm.readthedocs.io/en/latest/phys_pkgs/dic.html) which tracks $PO_4$, $Fe$, $DOP$, $DIC$, $Alk$ and $O_2$ with Mona Loa atmospheric $pCO_2$:
 ```julia
 using OceanBioME
@@ -158,8 +161,15 @@ I have been requesting 8 CPUs with 16G of memory each (probably excessive) and r
 
 # Spun-up configurations
 Spinup checkpoints are available on [Bouchet](https://docs.ycrc.yale.edu/clusters/bouchet/), if you would like access elsewhere we can share them (each one is ~4.5GiB).
+## NumericalOcean1-JRA55_v0.3.0
+As built by `forced_ocean_simulation(ORCA1(GPU()))` with default arguments from 0.3: the physics of the OAEMIP historical
+runs, spun up under the JRA55-do 1958--1968 loop (4018 days). It is what `pickup_restart!` reads by default. It differs
+from `v0.2.0`, below, in the vertical grid (100 levels, was 70), the eddy closure (500 and 800 m² s⁻¹ without tapering,
+was 800 and 1200), the background diffusivity (1e-5 m² s⁻¹, was Henyey's), the bulk fluxes (Large and Yeager, was COARE),
+the melt water's heat content (none) and the forcing loop (1958--1968, was 1958--2018).
+
 ## NumericalOcean1-JRA55_v0.2.0
-As built by `forced_ocean_simulation(ORCA1(GPU()))` with default arguments. It differs from `NumericalOcean1-JRA55_v0.1.0`
+As built by `forced_ocean_simulation(ORCA1(GPU()))` with the default arguments of 0.2. It differs from `NumericalOcean1-JRA55_v0.1.0`
 (the defaults at the `v0.1.0` tag) in, among other things, the Redi diffusivity (1200 m² s⁻¹, was 800), the chlorophyll
 (the 1998–2010 SeaWiFS monthly climatology, was the year 2000) and the narrowed straits retuned towards observed transports.
 

@@ -12,7 +12,7 @@ Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
 [sources]
 NumericalOcean = {path = ".."}
-NumericalEarth = {rev = "jsw/omip-bgc", url = "https://github.com/NumericalEarth/NumericalEarth.jl.git"}
-OMIPSimulations = {rev = "jsw/omip-bgc", subdir = "experiments/OMIPSimulations", url = "https://github.com/NumericalEarth/NumericalEarth.jl.git"}
-OceanBioME = {rev = "jsw/for-oaemip", url = "https://github.com/OceanBioME/OceanBioME.jl.git"}
-Oceananigans = {rev = "jsw/for-oaemip", url = "https://github.com/Clima/Oceananigans.jl.git"}
+NumericalEarth = {rev = "7bf7d1bf4bef5499bd0d0a3cf11c5a0ab1dc192c", url = "https://github.com/NumericalEarth/NumericalEarth.jl.git"}
+OMIPSimulations = {rev = "475239af6136de79865e56579d699791e17636ac", subdir = "experiments/OMIPSimulations", url = "https://github.com/NumericalEarth/NumericalEarth.jl.git"}
+OceanBioME = {rev = "13e431ca2756a766f3991bfca9c79c7d9aae2224", url = "https://github.com/OceanBioME/OceanBioME.jl.git"}
+Oceananigans = {rev = "bcf12cd43063ea229b8b7b6f3e20e62ead813e41", url = "https://github.com/Clima/Oceananigans.jl.git"}

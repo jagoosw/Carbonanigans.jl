@@ -2,7 +2,7 @@ using Oceananigans.Units
 using WorldOceanAtlasTools
 using OMIPSimulations: henyey_diffusivity_field, νhb, woa_to_teos10!, salinity_surface_restoring, NormalizeTotalWater,
                        omip_progress_callback
-using Oceananigans.TurbulenceClosures: TriadIsopycnalSkewSymmetricDiffusivity, FluxTapering
+using Oceananigans.TurbulenceClosures: TriadIsopycnalSkewSymmetricDiffusivity
 using Oceananigans.Biogeochemistry: required_biogeochemical_tracers
 using Oceananigans.OutputReaders: Cyclical
 using OceanBioME.Models.GasExchangeModel.ScaledGasTransferVelocity: JRA55
@@ -17,14 +17,31 @@ using NumericalEarth.EarthSystemModels.InterfaceComputations: COARELogarithmicSi
                                                               atmosphere_sea_ice_stability_functions,
                                                               ImpureSaturationSpecificHumidity, AtmosphericThermodynamics,
                                                               ThreeEquationHeatFlux, MomentumBasedFrictionVelocity,
-                                                              InterfaceTemperatureMeltwater, GillSaturationEnhancement
+                                                              ZeroHeatContentMeltwater, GillSaturationEnhancement,
+                                                              LargeYeagerTransferCoefficients
 
 """
 $(TYPEDSIGNATURES)
 
 Build a JRA55-forced ocean--sea-ice `Simulation` on `grid`,
-optionally carrying `biogeochemistry` with OAEMIP's initial conditions, rivers and iron dust.
-Extra passive `tracers` are added to `(:T, :S)`.
+optionally carrying `biogeochemistry` with OAEMIP's initial conditions, rivers and iron sources.
+Extra passive `tracers` are added to `(:T, :S)`, and with `age_tracer = true` an ideal age, `age` (s), relaxed to
+zero in the surface cell.
+
+The defaults are the configuration of the OAEMIP historical runs' preindustrial spin-up. With a `biogeochemistry`
+(e.g. [`oaemip_biogeochemistry`](@ref)) its tracers are given
+
+- `river_fluxes`: the mean loads of 1901--1910 of the corrected RivR2O files ([`default_river_fluxes`](@ref)), with
+  the `neritic_sink` (a `NeriticCalciteSink`, default `nothing`) added to them;
+- `iron_forcing`: CESM2's aerosol deposition of 1849 and the sedimentary iron source ([`default_iron_forcing`](@ref)),
+  if it has `Fe`;
+- initial conditions from the BGCInit climatology, and a ligand tracer `Lig`, if it has one, 3 × `Fe`.
+
+A `forcing` for a tracer replaces the default one for it.
+
+`time_indexing` is that of the JRA55-do land, atmosphere and radiation: `Cyclical(forcing_cycle)` by default, or
+`Clamp()` to read the record once at its dates. Another `atmosphere` can be given as it is; a `radiation` which
+needs the sea ice's albedo as `build_radiation`, a function of the `SeaIceAlbedo` this builds.
 `boundary_conditions` are passed to `ocean_simulation`, which merges them side by side with its defaults; an
 `immersed` condition for `u` or `v` replaces the default one whole, so it must carry the bottom drag too. A `coriolis`
 replaces `ocean_simulation`'s default (`nothing` keeps it), e.g. `HydrostaticSphericalCoriolis(scheme =
@@ -51,23 +68,10 @@ function forced_ocean_simulation(grid;
                                  jra55_dir = staging ? stage_jra55!(jra55_dataset) : forcing_dir[],
                                  forcing_cycle = forcing_period(jra55_dataset, start_date, end_date),
                                  climatology_cycle = climatology_period(forcing_cycle),
-                                 land = JRA55PrescribedLand(grid; 
-                                                            dir = jra55_dir, 
-                                                            dataset = jra55_dataset,
-                                                            start_date, 
-                                                            end_date, 
-                                                            time_indices_in_memory = backend_size, 
-                                                            time_indexing = Cyclical(forcing_cycle),
-                                                            prefetch = true,
-                                                            maximum_search_radius = default_maximum_search_radius(grid),
-                                                            spread_radius = default_river_spread_radius(grid),
-                                                            maximum_spread_cells = default_river_spread_cells(grid)),
-
-                                 eddy_closure = grid isa ORCA1GRID ? TriadIsopycnalSkewSymmetricDiffusivity(VerticallyImplicitTimeDiscretization();
-                                                                                                            κ_skew = 800, κ_symmetric = 1200, 
-                                                                                                            slope_limiter = FluxTapering(1e-2))
-                                                                   : nothing,
-                                 background_diffusivity = VerticalScalarDiffusivity(κ = henyey_diffusivity_field(grid), ν = 3e-5),
+                                 time_indexing = Cyclical(forcing_cycle),
+                                 land = default_land(grid; jra55_dataset, jra55_dir, start_date, end_date, forcing_cycle, time_indexing, backend_size),
+                                 eddy_closure = default_eddy_closure(grid),
+                                 background_diffusivity = default_background_diffusivity(grid),
                                  vertical_closure = CATKEVerticalDiffusivity(VerticallyImplicitTimeDiscretization(); 
                                                                              mixing_length = CATKEMixingLength(Cᵇ = 0.01), 
                                                                              maximum_viscosity = 3, 
@@ -75,8 +79,7 @@ function forced_ocean_simulation(grid;
                                                                              maximum_tke_diffusivity = 3, 
                                                                              negative_tke_damping_time_scale = 10),
                                  horizontal_viscosity = grid isa ORCA1GRID ? 
-                                                        HorizontalScalarBiharmonicDiffusivity(ν = νhb, κ = nothing, discrete_form = true,
-                                                                                              parameters = 50days) :
+                                                        HorizontalScalarBiharmonicDiffusivity(ν = νhb, discrete_form = true, parameters = 50days) :
                                                         nothing,
                                  closures = (vertical_closure, eddy_closure, horizontal_viscosity, background_diffusivity),
                                  salt_restoring = salinity_surface_restoring(grid, WOAMonthly(); 
@@ -85,36 +88,35 @@ function forced_ocean_simulation(grid;
                                                                              time_indexing = Cyclical(climatology_cycle)),
                                  chlorophyll = seawifs_chlorophyll_climatology(grid; climatology_cycle),
                                  radiative_forcing = TwoColorRadiation(grid; chlorophyll),
-                                 momentum_advection = WENOVectorInvariant(; vorticity_order = grid isa ORCA1GRID ? 5 : 9,
-                                                                            time_discretization = AdaptiveVerticallyImplicitDiscretization(cfl=0.5)),
+                                 time_discretization = AdaptiveVerticallyImplicitDiscretization(cfl = default_advection_cfl(grid)),
+                                 momentum_advection = default_momentum_advection(grid, time_discretization),
                                  biogeochemistry = nothing,
+                                 age_tracer = false,
                                  tracers = nothing,
+                                 passive_tracers = (something(tracers, ())..., (age_tracer ? (:age,) : ())...),
                                  forcing = NamedTuple(),
                                  boundary_conditions = NamedTuple(),
                                  coriolis = nothing,
-                                 river_tracers = filter(tracer -> haskey(DEFAULT_RIVER_INPUTS, replicated_tracer(tracer)), required_biogeochemical_tracers(biogeochemistry)),
-                                 river_fluxes = isempty(river_tracers) ? NamedTuple() :
-                                                RivR2OSurfaceFlux(grid; forced_tracers = river_tracers, climatology = true, start_year = 1985, end_year = 1995, land),
-                                 dust_deposition = :Fe ∈ required_biogeochemical_tracers(biogeochemistry) ?
-                                                   (; Fe = InterpolatedIronDust(BGCInitDustIronDeposition(grid; time_indexing = Cyclical(climatology_cycle));
-                                                                                hard_fraction = 0.987)) : NamedTuple(),
-                                 time_discretization = AdaptiveVerticallyImplicitDiscretization(cfl = 0.5),
-                                 tracer_advection = tracer_advection_schemes(tracers, biogeochemistry, time_discretization),
+                                 river_fluxes = default_river_fluxes(grid, biogeochemistry; land),
+                                 neritic_sink = nothing,
+                                 iron_forcing = :Fe ∈ required_biogeochemical_tracers(biogeochemistry) ?
+                                                default_iron_forcing(grid, biogeochemistry; climatology_cycle) : NamedTuple(),
+                                 tracer_advection = tracer_advection_schemes(passive_tracers, biogeochemistry, time_discretization),
                                  ocean = ocean_simulation(grid;
                                                           Δt = 1minutes,
-                                                          tracers = (:T, :S, something(tracers, ())...),
+                                                          tracers = (:T, :S, passive_tracers...),
                                                           radiative_forcing,
                                                           momentum_advection,
                                                           tracer_advection,
                                                           materialize_buoyancy_gradients = true,
                                                           free_surface = SplitExplicitFreeSurface(grid; substeps = default_barotropic_substeps(grid)),
-                                                          additional_surface_fluxes = merge((; S = salt_restoring), river_fluxes),
+                                                          additional_surface_fluxes = merge((; S = salt_restoring), with_neritic_sink(river_fluxes, neritic_sink)),
                                                           closure = filter(!isnothing, closures),
                                                           river_routing = land.river_routing,
                                                           biogeochemistry,
                                                           boundary_conditions,
                                                           (isnothing(coriolis) ? NamedTuple() : (; coriolis))...,
-                                                          forcing = merge(forcing, dust_deposition)),
+                                                          forcing = merge(iron_forcing, age_tracer ? (; age = age_forcing()) : NamedTuple(), forcing)),
 
                                  sea_ice_immersed_latitudes = (-50, 35),
                                  sea_ice_grid = build_sea_ice_grid(grid, sea_ice_immersed_latitudes, GridFittedBottom),
@@ -127,40 +129,38 @@ function forced_ocean_simulation(grid;
                                                                         dir = jra55_dir,
                                                                         start_date,
                                                                         end_date,
-                                                                        time_indexing = Cyclical(forcing_cycle),
+                                                                        time_indexing,
                                                                         time_indices_in_memory = backend_size),
                                  sea_ice_albedo = SeaIceAlbedo(sea_ice.model.ice_thickness,
                                                                sea_ice.model.snow_thickness,
                                                                sea_ice.model.snow_thermodynamics.top_surface_temperature),
-                                 radiation = JRA55PrescribedRadiation(arch;
+                                 build_radiation = nothing,
+                                 radiation = !isnothing(build_radiation) ? build_radiation(sea_ice_albedo) :
+                                             JRA55PrescribedRadiation(arch;
                                                                       dataset = jra55_dataset,
                                                                       dir = jra55_dir,
                                                                       start_date,
                                                                       end_date,
                                                                       time_indices_in_memory = backend_size,
-                                                                      time_indexing = Cyclical(forcing_cycle),
+                                                                      time_indexing,
                                                                       prefetch = true,
                                                                       ocean_surface   = SurfaceRadiationProperties(0.06, 1.00),
                                                                       sea_ice_surface = SurfaceRadiationProperties(sea_ice_albedo, 1.0)),
                                  atmosphere_correction = nothing,
                                  radiation_correction = nothing,
                                  biogeochemistry_interface_kwargs = (; base_transfer_velocity = JRA55()),
-                                 air_kinematic_viscosity = TemperatureDependentAirViscosity(),
                                  similarity_form = COARELogarithmicSimilarityProfile(),
-                                 atmosphere_ocean_fluxes = SimilarityTheoryFluxes(; similarity_form,
-                                                                                    subgrid_velocities           = ConvectiveGustiness(minimum_gustiness = 0.5),
-                                                                                    momentum_roughness_length    = MomentumRoughnessLength(; wave_formulation = WindDependentWaveFormulation(), air_kinematic_viscosity),
-                                                                                    temperature_roughness_length = ScalarRoughnessLength(; air_kinematic_viscosity),
-                                                                                    water_vapor_roughness_length = ScalarRoughnessLength(; air_kinematic_viscosity)),
+                                 atmosphere_ocean_fluxes = CoefficientBasedFluxes(transfer_coefficients = LargeYeagerTransferCoefficients(),
+                                                                                  solver_stop_criteria = FixedIterations(5)),
                                  atmosphere_sea_ice_fluxes = SimilarityTheoryFluxes(; stability_functions = atmosphere_sea_ice_stability_functions(),
                                                                                       similarity_form,
                                                                                       subgrid_velocities = ConvectiveGustiness(minimum_gustiness = 0.2),
                                                                                       momentum_roughness_length = 5e-4,
                                                                                       temperature_roughness_length = 5e-5,
                                                                                       water_vapor_roughness_length = 5e-5),
-                                 sea_ice_ocean_heat_flux = ThreeEquationHeatFlux(; heat_transfer_coefficient = 0.0057,
-                                                                                   friction_velocity = MomentumBasedFrictionVelocity()),
-                                 ice_meltwater_enthalpy = InterfaceTemperatureMeltwater(),
+                                 sea_ice_ocean_heat_flux = ThreeEquationHeatFlux(sea_ice; heat_transfer_coefficient = 0.0057,
+                                                                                          friction_velocity = MomentumBasedFrictionVelocity()),
+                                 ice_meltwater_enthalpy = ZeroHeatContentMeltwater(),
                                  saturation_enhancement = GillSaturationEnhancement(),
                                  humidity = (ocean = ImpureSaturationSpecificHumidity(AtmosphericThermodynamics.Liquid(), 0.98; saturation_enhancement),
                                              sea_ice = ImpureSaturationSpecificHumidity(AtmosphericThermodynamics.Ice(); saturation_enhancement)),
@@ -199,10 +199,13 @@ function forced_ocean_simulation(grid;
                      Metadatum(BGC_INIT_TRACERS[replicated_tracer(tracer)]; 
                                dataset = BGCInitClimatology(), 
                                date = start_date))
-            else
+            elseif tracer != :Lig
                 @warn "BGCInitClimatology has no initial condition for $tracer"
             end
         end
+
+        # BGCInit has no ligand: 3 × Fe, as roms-tools fills a missing MARBL `Lig`
+        haskey(ocean.model.tracers, :Lig) && set!(ocean.model.tracers.Lig, 3 * ocean.model.tracers.Fe)
     end
 
     set!(sea_ice.model, h = Metadatum(:sea_ice_thickness;     dir = restoring_dir[], dataset = ECCO4Monthly(), date = DateTime(1993, 1, 1)),

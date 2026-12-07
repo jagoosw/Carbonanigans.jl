@@ -4,7 +4,6 @@ using Oceananigans.Biogeochemistry: biogeochemical_auxiliary_fields
 using Oceananigans.Grids: znodes, znode
 using Oceananigans.Utils: on_architecture
 using NumericalEarth.Diagnostics: MixedLayerDepthField
-using OMIPSimulations: AsyncJLD2Writer, FlushAsyncOutput, flush_output!
 using OMIPSimulations: zonal_volume_flux, meridional_volume_flux, zonal_tracer_transport, meridional_tracer_transport,
                        uu_at_ccc, vv_at_ccc, one_at_ccc
 using OceanBioME.Models.NutrientsPlanktonDetritusModels.PlanktonModels: community_productivity

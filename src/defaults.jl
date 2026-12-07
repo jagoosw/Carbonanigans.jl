@@ -27,6 +27,19 @@ default_barotropic_substeps(grid)             = 100
 default_barotropic_substeps(::ORCA1GRID)      = 300
 default_barotropic_substeps(::ORCATPivotGRID) = 200
 
+# the Courant number above which the vertical advection is implicit
+default_advection_cfl(grid)        = 0.5
+default_advection_cfl(::ORCA1GRID) = 1
+
+default_momentum_advection(grid, time_discretization)        = WENOVectorInvariant(; vorticity_order = 9, time_discretization)
+default_momentum_advection(::ORCA1GRID, time_discretization) = WENOVectorInvariant(order = 5; time_discretization)
+
+default_eddy_closure(grid)        = nothing
+default_eddy_closure(::ORCA1GRID) = TriadIsopycnalSkewSymmetricDiffusivity(κ_skew = 500, κ_symmetric = 800)
+
+default_background_diffusivity(grid)        = VerticalScalarDiffusivity(κ = henyey_diffusivity_field(grid), ν = 3e-5)
+default_background_diffusivity(::ORCA1GRID) = VerticalScalarDiffusivity(κ = 1e-5, ν = 3e-5)
+
 default_Δt(grid)                 = 30minutes
 default_Δt(::ORCA1GRID)          = 90minutes
 default_Δt(grid::ORCATPivotGRID) = is_orca_twelfth(grid) ? 6minutes : 20minutes
