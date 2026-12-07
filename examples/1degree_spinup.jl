@@ -7,7 +7,7 @@
 #
 # ## Packages
 
-using NumericalOcean
+using Carbonanigans
 using NumericalEarth
 using Oceananigans
 using Oceananigans.Units
@@ -35,7 +35,7 @@ simulation = forced_ocean_simulation(grid)
 #
 # The OMIP diagnostics, and a checkpoint every 360 days. The `"orca"` prefix gives the
 # `orca_checkpoint_iteration*.jld2` files that [`pickup_restart!`](@ref) looks for: to restart from your own
-# spin-up set `NumericalOcean.OMIP_RESTART_DIR[]` to the output directory.
+# spin-up set `Carbonanigans.OMIP_RESTART_DIR[]` to the output directory.
 
 omip_diagnostics!(simulation; async = true)
 checkpointer!(simulation; filename_prefix = "orca")

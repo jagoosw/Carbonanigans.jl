@@ -61,7 +61,7 @@
 # Without that limit the held span would be the last hour (1.5 hours for the means).
 #
 # The clock and the climatological correction. The ERA5 series' time zero is `start_date`, so the historical script
-# restores the checkpoint and then sets the clock to zero (`NumericalOcean.set_restart_clock!(simulation.model, 0.0)`,
+# restores the checkpoint and then sets the clock to zero (`Carbonanigans.set_restart_clock!(simulation.model, 0.0)`,
 # which also reloads the forcing windows there, and `simulation.initialized = false`), as the template does with
 # INITIAL_STATE_DIR. The correction is twelve monthly records dated in `start_date`'s year, with their nodes at the
 # middle of each calendar month of that year, cycling every `climatology_cycle` as the run's other climatologies:
@@ -95,17 +95,17 @@
 # scripts/era5_jra55_correction.jl), 72 hours of each ERA5 series in memory, and the last 10 years of the JRA55-do
 # runoff (2010--2019) looped after 2019.
 
-using NumericalOcean
+using Carbonanigans
 using NumericalEarth, Oceananigans, Dates
 using CDSAPI # NumericalEarth's ERA5 download methods, which skip the files already there
 using Oceananigans.Architectures: architecture
 using Oceananigans.OutputReaders: Clamp
 using Oceananigans.Utils: prettytime
 
-using NumericalOcean: mean_year, seconds_between # of NumericalOcean's `LoopedRecordTime`, as its ERA5 corrections
+using Carbonanigans: mean_year, seconds_between # of Carbonanigans's `LoopedRecordTime`, as its ERA5 corrections
 
-era5_directory()        = joinpath(NumericalOcean.bgc_dir[], "ERA5")
-era5_correction_file()  = joinpath(NumericalOcean.bgc_dir[], "era5_jra55_correction_2000-2019.nc")
+era5_directory()        = joinpath(Carbonanigans.bgc_dir[], "ERA5")
+era5_correction_file()  = joinpath(Carbonanigans.bgc_dir[], "era5_jra55_correction_2000-2019.nc")
 era5_window()           = 72 # hours of each ERA5 series held in memory
 era5_river_loop_years() = 10 # years of the end of the JRA55-do runoff looped after 2019
 
@@ -157,7 +157,7 @@ function era5_land(grid; start_date, end_date, river_loop_years = era5_river_loo
     series_start = first(NumericalEarth.DataWrangling.Metadata(:river_freshwater_flux; dataset = MultiYearJRA55(),
                                                                start_date = era5_river_record_start,
                                                                end_date = era5_river_record_end,
-                                                               dir = NumericalOcean.forcing_dir[])).dates
+                                                               dir = Carbonanigans.forcing_dir[])).dates
 
     # the whole run is after the record, so only the loop over its end is ever read. `LoopedRecordTime` also wraps
     # the run's time every `period`, for a spin-up's forcing cycle: a period no run reaches, so this one never does
@@ -193,7 +193,7 @@ function era5_atmosphere_and_radiation(grid;
                                        start_date,
                                        end_date,
                                        atmosphere_tracers = NamedTuple(),
-                                       climatology_cycle = NumericalOcean.climatology_period(NumericalOcean.forcing_period(MultiYearJRA55(), start_date, end_date)))
+                                       climatology_cycle = Carbonanigans.climatology_period(Carbonanigans.forcing_period(MultiYearJRA55(), start_date, end_date)))
 
     check_era5_dates(start_date, end_date)
 

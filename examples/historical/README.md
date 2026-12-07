@@ -19,17 +19,17 @@ On a GPU, from the repository's root, with the environment of the pinned `[sourc
 
 and then each later stage, as the job file's header lists them. The ERA5 stages also need `CDSAPI` in the environment.
 
-The directories are NumericalOcean's (`auto_config_directories!`); none of the following is in this repository:
+The directories are Carbonanigans's (`auto_config_directories!`); none of the following is in this repository:
 
 | What | Where the script looks |
 |---|---|
-| the spin-up's fixed phase: its checkpoints and `burial_parameters.jld2` (`examples/preindustrial_spinup`) | `NumericalOcean.output_dir[]/pi_spinup/fixed` |
-| the physics reset state: the checkpoint at 12240 days of the JRA55-do 1958--1968 physics loop (`orca_checkpoint_iteration*.jld2`) | `NumericalOcean.OMIP_RESTART_DIR[]` |
-| JRA55-do, the salinity restoring and chlorophyll climatologies | `NumericalOcean.forcing_dir[]`, `restoring_dir[]` (see Forcing data in the docs) |
-| the corrected river loads, `r2o_river_inputs_1901_2024_p_total_alk_gems_poc_arctic` (built by `scripts/rivers`) | `NumericalOcean.bgc_dir[]` |
-| CESM2's aerosol deposition | `NumericalOcean.bgc_dir[]/aerosol_deposition` |
-| the sedimentary iron source, `sediment_iron_all_depths.jld2` | `NumericalOcean.bgc_dir[]/sediment_iron` |
-| ERA5 2020--2025 and the ERA5 → JRA55-do correction file `era5_jra55_correction_2000-2019.nc` | `NumericalOcean.bgc_dir[]/ERA5`, `NumericalOcean.bgc_dir[]` |
+| the spin-up's fixed phase: its checkpoints and `burial_parameters.jld2` (`examples/preindustrial_spinup`) | `Carbonanigans.output_dir[]/pi_spinup/fixed` |
+| the physics reset state: the checkpoint at 12240 days of the JRA55-do 1958--1968 physics loop (`orca_checkpoint_iteration*.jld2`) | `Carbonanigans.OMIP_RESTART_DIR[]` |
+| JRA55-do, the salinity restoring and chlorophyll climatologies | `Carbonanigans.forcing_dir[]`, `restoring_dir[]` (see Forcing data in the docs) |
+| the corrected river loads, `r2o_river_inputs_1901_2024_p_total_alk_gems_poc_arctic` (built by `scripts/rivers`) | `Carbonanigans.bgc_dir[]` |
+| CESM2's aerosol deposition | `Carbonanigans.bgc_dir[]/aerosol_deposition` |
+| the sedimentary iron source, `sediment_iron_all_depths.jld2` | `Carbonanigans.bgc_dir[]/sediment_iron` |
+| ERA5 2020--2025 and the ERA5 → JRA55-do correction file `era5_jra55_correction_2000-2019.nc` | `Carbonanigans.bgc_dir[]/ERA5`, `Carbonanigans.bgc_dir[]` |
 
 The atmospheric CO₂ record is this repository's (`data/gcb_atmospheric_co2`), and the output is in
-`NumericalOcean.output_dir[]/historical/<STAGE>`.
+`Carbonanigans.output_dir[]/historical/<STAGE>`.

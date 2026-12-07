@@ -16,7 +16,7 @@ model grid, mmol Fe m⁻² s⁻¹, positive into the ocean, e.g. `CESMDeposition
 the top cell, as MARBL's `iron_flux` (marbl_surface_flux_mod.F90). Combine it with the dust dissolving through the
 column (`InterpolatedIronDust`) as a tuple.
 
-As NumericalOcean's `InterpolatedIronDust`, the series is interpolated in time once per update into a 2D field
+As Carbonanigans's `InterpolatedIronDust`, the series is interpolated in time once per update into a 2D field
 (the model's refresh of its `FieldTimeSeries` in `update_state!`) rather than in every cell of the `Fe` tendency.
 """
 struct SurfaceIronFlux{S, T, F, FT}

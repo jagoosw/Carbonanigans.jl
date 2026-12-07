@@ -17,7 +17,7 @@
 # regridded by DataWrangling as any other dataset (no inpainting: the file has values everywhere), all twelve months in
 # memory, interpolated in time between the mid-month nodes and cycling with `Cyclical(climatology_cycle)`, as the run's
 # other climatologies: `climatology_cycle` is the forcing cycle divided by its whole number of years
-# (NumericalOcean.climatology_period), so the correction keeps its phase with the forcing over every cycle.
+# (Carbonanigans.climatology_period), so the correction keeps its phase with the forcing over every cycle.
 
 using NCDatasets
 using Dates

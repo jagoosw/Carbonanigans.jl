@@ -37,7 +37,7 @@
 #   PHASE=tuned julia --project --threads=4 --gcthreads=4,1 examples/preindustrial_spinup/preindustrial_spinup.jl
 #   (async output needs ≥ 2 threads)
 
-using NumericalOcean
+using Carbonanigans
 using NumericalEarth, Oceananigans, OceanBioME, Dates, CUDA
 using Oceananigans.Units
 using Oceananigans: prognostic_state, restore_prognostic_state!
@@ -61,7 +61,7 @@ using OceanBioME: DiscreteBiogeochemistry, NutrientsPlanktonDetritus
 
 import Oceananigans.Biogeochemistry: include_biogeochemistry_transitions
 
-# NumericalOcean computes every transition of this biogeochemistry in its own kernel, so none is included in the
+# Carbonanigans computes every transition of this biogeochemistry in its own kernel, so none is included in the
 # tracer tendency kernel (the fallback fails to compile for the GPU on Oceananigans 0.114: scripts/bgc_spinup.jl)
 @inline include_biogeochemistry_transitions(::DiscreteBiogeochemistry{<:NutrientsPlanktonDetritus}, ::Val) = false
 
@@ -73,7 +73,7 @@ haskey(ENV, "PHASE") || error("give PHASE: tuned or fixed")
 phase = ENV["PHASE"]
 phase in ("tuned", "fixed") || error("PHASE must be tuned or fixed, got $phase")
 
-output_root = joinpath(NumericalOcean.output_dir[], "pi_spinup")
+output_root = joinpath(Carbonanigans.output_dir[], "pi_spinup")
 output_dir  = joinpath(output_root, phase)
 tuned_dir   = joinpath(output_root, "tuned")
 
@@ -96,15 +96,15 @@ start_date = DateTime(1958, 1, 1)
 end_date   = DateTime(1969, 1, 1)
 
 # 4018 days; the climatologies cycle every forcing_cycle / 11 = 365.27 days, in phase with the JRA55 calendar
-forcing_cycle     = NumericalOcean.forcing_period(MultiYearJRA55(), start_date, end_date)
-climatology_cycle = NumericalOcean.climatology_period(forcing_cycle)
+forcing_cycle     = Carbonanigans.forcing_period(MultiYearJRA55(), start_date, end_date)
+climatology_cycle = Carbonanigans.climatology_period(forcing_cycle)
 
 # the reset state: the physics loop's checkpoint at 12240 days, 186 days into its fourth cycle (6 July 1958)
-reset_dir   = NumericalOcean.OMIP_RESTART_DIR[] # the 1958--1968 physics loop
+reset_dir   = Carbonanigans.OMIP_RESTART_DIR[] # the 1958--1968 physics loop
 reset_time  = 12240days
 reset_phase = reset_time - 3forcing_cycle
 
-reset_paths, reset_times = NumericalOcean.checkpoint_times(reset_dir, "orca_checkpoint")
+reset_paths, reset_times = Carbonanigans.checkpoint_times(reset_dir, "orca_checkpoint")
 reset_index = findfirst(time -> abs(time - reset_time) < 1, reset_times)
 isnothing(reset_index) && error("no checkpoint with its clock at $(reset_time / days) days in $reset_dir (found $(reset_times ./ days) days)")
 reset_checkpoint = reset_paths[reset_index]
@@ -116,7 +116,7 @@ stop_time = reset_phase + cycles * forcing_cycle
       "the physics is reset every cycle from $reset_checkpoint"
 
 #####
-##### The grid: eORCA1 with NumericalOcean's retuned straits and 100 levels
+##### The grid: eORCA1 with Carbonanigans's retuned straits and 100 levels
 #####
 
 grid = ORCA1(GPU())
@@ -349,7 +349,7 @@ sediment_diagnostics!(simulation; async = true, output_dir, filename_prefix, ner
                       averaging_interval = 30days,
                       file_splitting_interval = forcing_cycle)
 
-# NumericalOcean's biogeochemistry output has neither the age nor the ligand
+# Carbonanigans's biogeochemistry output has neither the age nor the ligand
 for (name, tracer) in pairs((age = ocean.tracers.age, ligand = ocean.tracers.Lig))
     writer = JLD2Writer(ocean, NamedTuple{(name == :age ? :age : :Lig,)}((tracer,));
                         including = Symbol[],
@@ -360,10 +360,10 @@ for (name, tracer) in pairs((age = ocean.tracers.age, ligand = ocean.tracers.Lig
                         overwrite_files = true,
                         jld2_kw = Dict(:compress => ZstdFilter()))
 
-    NumericalOcean.add_output_writer!(simulation, name, writer; async = true)
+    Carbonanigans.add_output_writer!(simulation, name, writer; async = true)
 end
 
-# The calcium carbonate above the sea floor, which NumericalOcean's output has none of (mmol CaCO₃ m⁻² s⁻¹): what forms
+# The calcium carbonate above the sea floor, which Carbonanigans's output has none of (mmol CaCO₃ m⁻² s⁻¹): what forms
 # in each column (rain ratio × primary production, of which the particulate fraction sinks), as the annual vertical
 # integrals, and what sinks through the face the POP export is saved at, as the monthly exports. In a run picked up
 # from a checkpoint written without them their averaging windows are counted from the pickup
@@ -372,7 +372,7 @@ let bgc = ocean.biogeochemistry.underlying_biogeochemistry,
     auxiliary_fields = Oceananigans.Biogeochemistry.biogeochemical_auxiliary_fields(ocean.biogeochemistry),
     sinking_flux = bgc.inorganic_carbon.sinking.flux,
     z_export = Oceananigans.Architectures.on_architecture(CPU(), znodes(bgc.detritus.sinking.flux.POP)),
-    k_export = findmin(abs, z_export .+ 100)[2] # as NumericalOcean's `oaemip_diagnostics!` finds the POP export's
+    k_export = findmin(abs, z_export .+ 100)[2] # as Carbonanigans's `oaemip_diagnostics!` finds the POP export's
 
     CaCO₃_formation = Field(Integral(KernelFunctionOperation{Center, Center, Center}(precipitation, ocean.grid, bgc.plankton, bgc,
                                                                                      Oceananigans.fields(ocean), auxiliary_fields),
@@ -390,7 +390,7 @@ let bgc = ocean.biogeochemistry.underlying_biogeochemistry,
                         overwrite_files = true,
                         jld2_kw = Dict(:compress => ZstdFilter()))
 
-    NumericalOcean.add_output_writer!(simulation, :bgc_calcium_carbonate_formation, writer; async = true)
+    Carbonanigans.add_output_writer!(simulation, :bgc_calcium_carbonate_formation, writer; async = true)
 
     writer = JLD2Writer(ocean, (; CaCO₃_export);
                         indices = (:, :, k_export),
@@ -402,7 +402,7 @@ let bgc = ocean.biogeochemistry.underlying_biogeochemistry,
                         overwrite_files = true,
                         jld2_kw = Dict(:compress => ZstdFilter()))
 
-    NumericalOcean.add_output_writer!(simulation, :bgc_calcium_carbonate_export, writer; async = true)
+    Carbonanigans.add_output_writer!(simulation, :bgc_calcium_carbonate_export, writer; async = true)
 end
 
 # every cycle from the start of the run, so at every reset; they are not cleaned up (~8.5 GB each)
@@ -417,7 +417,7 @@ entry(collection, name) = haskey(collection, name) ? collection[name] : collecti
 
 "the latest checkpoint of the tuned run written at a reset: its path and model time"
 function tuned_checkpoint()
-    paths, times = NumericalOcean.checkpoint_times(tuned_dir, filename_prefix * "_checkpoint")
+    paths, times = Carbonanigans.checkpoint_times(tuned_dir, filename_prefix * "_checkpoint")
     since_reset(time) = abs(mod(time - reset_phase + forcing_cycle / 2, forcing_cycle) - forcing_cycle / 2)
     n = findlast(time -> since_reset(time) < 1, times)
     isnothing(n) && error("no checkpoint of $tuned_dir was written at a reset (model day 186 + 4018 n): $(times ./ days) days")
@@ -458,7 +458,7 @@ else
 
     # the reset physics under whatever tracers the model has (BGCInit's, or the tuned run's), then the clock to 6 July 1958
     restore_physics!(simulation.model, reset_checkpoint)
-    NumericalOcean.set_restart_clock!(simulation.model, reset_phase)
+    Carbonanigans.set_restart_clock!(simulation.model, reset_phase)
     simulation.initialized = false
 
 end

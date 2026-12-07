@@ -105,7 +105,7 @@ RivR2O has one phosphorus variable, DIP. It has no DOP variable, no particulate 
   list's mouths the published DIP exceeds IMAGE-GNM's load by 0.94 to 1.04 of the cell's labile DOP in every year
   checked, so it is added once there; the ramp is only on the mouths the P list lacks.
 - **The DOP the model loaded is not in RivR2O.** The RivR2O protocol routes the river POC to "marine DOC and associated
-  nutrients (DON, DOP)", and NumericalOcean made that DOP from the POC at the model's C:P of 117: 2.47 Tg P yr⁻¹. It
+  nutrients (DON, DOP)", and Carbonanigans made that DOP from the POC at the model's C:P of 117: 2.47 Tg P yr⁻¹. It
   is computed from carbon and is additional to the DIP, not a part of it.
 - IMAGE-GNM's load already includes organic and particulate phosphorus (its sources include allochthonous organic
   matter and surface runoff), so that DOP, and the labile DOP too, count phosphorus that the load already holds.
@@ -186,7 +186,7 @@ addresses problem 3: the rerouted load, being of all phosphorus forms, is divide
   POP from POP). `scripts/launch_river_test.sh` repeats the best run of sweep 20 with the total files, or with
   `split` or `rerouted` as its argument.
 
-Neither has been run on the cluster yet. NumericalOcean's file reading and load building were checked locally on the
+Neither has been run on the cluster yet. Carbonanigans's file reading and load building were checked locally on the
 split files (1.18, 0.48 and 2.03 Tg P yr⁻¹); the model itself was not run.
 
 Two earlier corrections are superseded and should not be used: the concentration cap

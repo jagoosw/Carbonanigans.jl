@@ -53,7 +53,7 @@
 #                                    thetaos, sos
 #   <prefix>_daily_mld               daily, Float32, for the same years: mld
 #
-# and, unchanged, NumericalOcean's and OAEMIP's own writers, which the plotting scripts read: <prefix>_surface (tos,
+# and, unchanged, Carbonanigans's and OAEMIP's own writers, which the plotting scripts read: <prefix>_surface (tos,
 # sos, mlotst the mixed layer depth by the 0.03 kg m⁻³ criterion, siconc the ice cover the gas exchange uses, ...),
 # <prefix>_fields and <prefix>_bgc_fields (annual 3-D, Float32), <prefix>_averages, <prefix>_bgc_surfaces,
 # <prefix>_bgc_integrals (annual), <prefix>_bgc_exports, the sediment's, and the age and the ligand.
@@ -61,7 +61,7 @@
 # Not provided: chlos, no3os and sios (the model has no chlorophyll, nitrate or silicate), and talktracer (Jago: not
 # doing it).
 #
-# NOT YET RUN. Every kernel below follows one that runs in NumericalOcean's `oaemip_diagnostics!` or in
+# NOT YET RUN. Every kernel below follows one that runs in Carbonanigans's `oaemip_diagnostics!` or in
 # src/sediment.jl, but this file has only been parsed.
 
 using Oceananigans: fields
@@ -73,7 +73,7 @@ using NumericalEarth.Diagnostics: MixedLayerDepthField
 using OceanBioME.Models.GasExchangeModel: surface_value
 using OceanBioME.Models.CarbonChemistryModel: silicate_concentration, phosphate_concentration, calcium_carbonate_saturation,
                                               KSP_aragonite
-using NumericalOcean: carbonate_replicates, add_output_writer!
+using Carbonanigans: carbonate_replicates, add_output_writer!
 using Oceananigans.OutputWriters: WindowedTimeAverage, AveragedTimeInterval, JLD2Writer
 using Oceananigans.Utils: TimeInterval
 
@@ -156,7 +156,7 @@ end
 
 #####
 ##### The carbonate system at the surface. `fields` has the gas exchange's potential temperature and practical
-##### salinity as T and S, as NumericalOcean's `oaemip_diagnostics!` passes them; `pH` is the gas exchange's stored
+##### salinity as T and S, as Carbonanigans's `oaemip_diagnostics!` passes them; `pH` is the gas exchange's stored
 ##### total pH of the last step
 #####
 

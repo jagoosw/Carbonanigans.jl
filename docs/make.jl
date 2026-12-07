@@ -1,6 +1,6 @@
 using Documenter
 using Literate
-using NumericalOcean
+using Carbonanigans
 
 const EXAMPLES_DIR = joinpath(@__DIR__, "..", "examples")
 const GENERATED_DIR = joinpath(@__DIR__, "src", "generated")
@@ -28,9 +28,9 @@ end
 example_pages = ["Spin-up" => "generated/1degree_spinup.md",
                  "Alkalinity release" => "generated/1degree_alkalinity_release.md"]
 
-makedocs(sitename = "NumericalOcean",
-         modules = [NumericalOcean],
-         repo = Remotes.GitHub("jagoosw", "NumericalOcean"),
+makedocs(sitename = "Carbonanigans",
+         modules = [Carbonanigans],
+         repo = Remotes.GitHub("jagoosw", "Carbonanigans"),
          format = Documenter.HTML(prettyurls = get(ENV, "CI", "false") == "true",
                                   edit_link = "main",
                                   canonical = "https://jagoosw.github.io/NumericalOceanDocumentation/stable/",

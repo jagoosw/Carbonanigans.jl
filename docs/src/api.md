@@ -3,13 +3,13 @@
 ## Public
 
 ```@autodocs
-Modules = [NumericalOcean]
+Modules = [Carbonanigans]
 Private = false
 ```
 
 ## Internals
 
 ```@autodocs
-Modules = [NumericalOcean]
+Modules = [Carbonanigans]
 Public = false
 ```

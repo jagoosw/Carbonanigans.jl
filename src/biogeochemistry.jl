@@ -18,7 +18,7 @@ Oceananigans.Biogeochemistry.separate_tracer_transitions(bgc::DiscreteBiogeochem
 The OAEMIP biogeochemistry, with the parameters of the OAEMIP historical runs by default: `MITgcmDIC` with implicit productivity, light attenuated by the radiation model's
 chlorophyll climatology, and particulate organic phosphorus and calcium carbonate (carrying MARBL's hard POC)
 sinking implicitly, with MARBL's dissolution length scales (see `src/dissolution_length.jl`), out of an open bottom into a
-[`BurialSediment`](@ref). Pass it to NumericalOcean's `forced_ocean_simulation`, which adds the rivers, iron dust
+[`BurialSediment`](@ref). Pass it to Carbonanigans's `forced_ocean_simulation`, which adds the rivers, iron dust
 and gas exchange and initialises the tracers from the climatology.
 
 Keyword Arguments

@@ -63,7 +63,7 @@ end
 
 """
     GCBCO₂(architecture = CPU();
-           path = NumericalOcean.gcb_co2_record,
+           path = Carbonanigans.gcb_co2_record,
            start_date,
            end_date,
            column = :deseasonalised,
@@ -90,7 +90,7 @@ The record is a monthly reconstruction of the global-mean atmospheric xCO₂ whi
 Carbon Budget gives its ocean models (the TRENDY/GCB input, whose own file is annual), from
 January 1750: Joos and Spahni (2008) to 1956, the Scripps Mauna Loa record less 0.235 ppm for
 1959--1979, and the NOAA/GML global marine boundary layer mean from 1980. The record to 2025 is
-in this repository (`NumericalOcean.gcb_co2_record`, with a note of its sources) and is the
+in this repository (`Carbonanigans.gcb_co2_record`, with a note of its sources) and is the
 default `path`. Values are **dry-air mole fractions
 in ppm** (µmol/mol). They are *not* partial pressures: no sea-level-pressure or water-vapour
 correction is applied.
@@ -114,7 +114,7 @@ run therefore has that month's value.
 Keyword Arguments
 =================
 
-- `path`: the monthly text file of the record. Default: `NumericalOcean.gcb_co2_record`. Lines starting with `#` are comments;
+- `path`: the monthly text file of the record. Default: `Carbonanigans.gcb_co2_record`. Lines starting with `#` are comments;
           the columns are `year month decimal_year deseasonalised with_seasonal_cycle`.
 - `start_date`: the date corresponding to model time zero (required).
 - `end_date`: the end of the run (required). It must be in a later month than `start_date`.

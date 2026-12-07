@@ -1,7 +1,7 @@
 # Ready a picked-up simulation's output files for appending (from OAEMIP's scripts/pickup_output.jl).
 #
 # On `set!(simulation; checkpoint = ...)` each output writer is pointed back at the part file it was writing when the
-# checkpoint was taken. NumericalOcean's `omip_diagnostics!` builds its writers with `overwrite_files = true`, which
+# checkpoint was taken. Carbonanigans's `omip_diagnostics!` builds its writers with `overwrite_files = true`, which
 # deletes that file when the simulation initialises, so the writers are switched to append. A job that stopped itself
 # on a checkpoint (`wall_time_limit` and `checkpoint_at_end`) left nothing after it; a job that was killed left the
 # outputs it wrote after its last checkpoint, which the picked-up run writes again and JLD2 will not overwrite, so

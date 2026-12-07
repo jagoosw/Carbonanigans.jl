@@ -36,7 +36,7 @@ using NumericalEarth.DataWrangling: DataWrangling, Metadata, Metadatum, metadata
                           dust_ratio_slope = 366.314, iron_fraction = 0.035,
                           black_carbon_bioavailable_fraction = 0.06, iron_to_black_carbon = 1.0)
 
-The CESM2 CMIP6 aerosol deposition in `filename` (in `joinpath(NumericalOcean.bgc_dir[], "aerosol_deposition")`
+The CESM2 CMIP6 aerosol deposition in `filename` (in `joinpath(Carbonanigans.bgc_dir[], "aerosol_deposition")`
 unless `dir` is given to `Metadata`), with the variables
 
 - `:dust`: the total dust deposition (kg m⁻² s⁻¹), for `IronDustDeposition` and the scavenging particle mass,
@@ -74,7 +74,7 @@ const CESM_black_carbon = ("BCPHIDRY", "BCPHODRY", "BCDEPWET")
 
 const CESM_latitude_spacing = 180 / 191 # degrees, between the file's latitude centres
 
-DataWrangling.default_download_directory(::CESMAerosolDeposition) = joinpath(NumericalOcean.bgc_dir[], "aerosol_deposition")
+DataWrangling.default_download_directory(::CESMAerosolDeposition) = joinpath(Carbonanigans.bgc_dir[], "aerosol_deposition")
 
 DataWrangling.all_dates(::CESMAerosolDeposition, args...) = DateTime(1600, 1, 1) : Month(1) : DateTime(2100, 12, 1)
 DataWrangling.averaging_window(metadatum::CESMAerosolMetadatum) = DataWrangling.calendar_month_window(metadatum)

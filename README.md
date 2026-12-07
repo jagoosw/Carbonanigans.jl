@@ -1,4 +1,4 @@
-# NumericalOcean: global configurations in Oceananigans 
+# Carbonanigans: global configurations in Oceananigans 
 [![DOI](https://zenodo.org/badge/1407843229.svg)](https://doi.org/10.5281/zenodo.23375796) 
 
 This configuration package assumes familiarity with [Oceananigans](https://github.com/clima/oceananigans.jl/) and to some extent [NumericalEarth](https://github.com/numericalearth/numericalearth.jl/).
@@ -28,7 +28,7 @@ julia> Pkg.add([PackageSpec(url="https://github.com/NumericalEarth/NumericalEart
                 PackageSpec(url="https://github.com/clima/SeawaterPolynomials.jl.git", rev="b0e4297d89772171574210c9fbdd7703f40450ba"),
                 PackageSpec(url="https://github.com/jagoosw/GlobalOcean", rev="v0.1.0")])
 ```
-The branches have to be added first, in the same call or before `NumericalOcean`, because Pkg ignores the `[sources]` in NumericalOcean's `Project.toml` when it is installed as a package, and `OMIPSimulations` and some dependencies are not registered.
+The branches have to be added first, in the same call or before `Carbonanigans`, because Pkg ignores the `[sources]` in Carbonanigans's `Project.toml` when it is installed as a package, and `OMIPSimulations` and some dependencies are not registered.
 This puts Oceananigans, OceanBioME and NumericalEarth in your project, so they can be used in scripts; you will also need to add CUDA to run on the GPU:
 ```console
 julia> Pkg.add("CUDA")
@@ -36,12 +36,12 @@ julia> Pkg.add("CUDA")
 Alternatively, clone this repo and use it as the project (`julia --project=. -e 'using Pkg; Pkg.instantiate()'`), where its `[sources]` are used directly.
 
 ### The versions of the OAEMIP historical runs
-The commits above (and in the `[sources]` of `Project.toml`) are those the OAEMIP historical runs were made with. `Manifest-oaemip-historical.toml` is the manifest of the environment those runs resolved on the cluster, as it was there (Julia 1.12.5), and is the record of every other package's version. It is the manifest of the run scripts' project rather than of this package, so it lists NumericalOcean itself, and its `repo-url`s and `path`s for Oceananigans, ClimaSeaIce, OceanBioME, NumericalEarth and OMIPSimulations are the cluster's local clones of the repositories named above, at the same commits.
+The commits above (and in the `[sources]` of `Project.toml`) are those the OAEMIP historical runs were made with. `Manifest-oaemip-historical.toml` is the manifest of the environment those runs resolved on the cluster, as it was there (Julia 1.12.5), and is the record of every other package's version. It is the manifest of the run scripts' project rather than of this package, so it lists Carbonanigans itself, and its `repo-url`s and `path`s for Oceananigans, ClimaSeaIce, OceanBioME, NumericalEarth and OMIPSimulations are the cluster's local clones of the repositories named above, at the same commits.
 ## Physics only setup
 As shown in `examples/1degree.jl`, the default configuration is an ocean-sea ice model model forced with JRA55 atmosphere and land, configured to setup (semi)-validated closures.
 The model is initialised with WOA climatology temperature and salinity, and ECCO sea ice concentration and thickness.
 ```julia
-using NumericalOcean
+using Carbonanigans
 using NumericalEarth
 using Oceananigans
 using Oceananigans.Units
@@ -119,8 +119,8 @@ simulation = forced_ocean_simulation(grid;
 Default is 1Tmol over 1 year in a 250km standard deviation patch cutoff at 3 standard deviations over the surface cells only.
 
 ## Forcing data
-To change the automatically configured data and output directories you can change the value of `NumericalOcean.forcing_dir`, `NumericalOcean.restoring_dir`, `NumericalOcean.staging_dir`, `NumericalOcean.bgc_dir`, and `NumericalOcean.output_dir`.
-They are [`Ref`s ](https://discourse.julialang.org/t/what-is-ref/47610) so you set it like `NumericalOcean.bgc_dir[] = "~/bgc_data/"`.
+To change the automatically configured data and output directories you can change the value of `Carbonanigans.forcing_dir`, `Carbonanigans.restoring_dir`, `Carbonanigans.staging_dir`, `Carbonanigans.bgc_dir`, and `Carbonanigans.output_dir`.
+They are [`Ref`s ](https://discourse.julialang.org/t/what-is-ref/47610) so you set it like `Carbonanigans.bgc_dir[] = "~/bgc_data/"`.
 `staging_dir` is only needed when you have a slow `forcing_dir` so that data can be asynchronously loaded to a faster drive before it is needed.
 
 ### Normally...
@@ -135,7 +135,7 @@ If you are running on Bouchet the package will point to a predownloaded version 
 On Bouchet `staging_dir` will automatically configure to use the fast NVMe storage on the nodes and will be used if you pass `staging=true` to `forced_ocean_simulation` (although I have found this results in minimal performance gain).
 
 ## Restart files
-`pickup_restart!(simulation, date)` starts a simulation from the checkpoint of the OMIP spin-up (`orca_checkpoint_iteration*.jld2` in `NumericalOcean.OMIP_RESTART_DIR[]`, which points at the spin-up on Bouchet) whose forcing date is closest to `date`, and sets the model clock so the forcing is picked up where the checkpointed run had it.
+`pickup_restart!(simulation, date)` starts a simulation from the checkpoint of the OMIP spin-up (`orca_checkpoint_iteration*.jld2` in `Carbonanigans.OMIP_RESTART_DIR[]`, which points at the spin-up on Bouchet) whose forcing date is closest to `date`, and sets the model clock so the forcing is picked up where the checkpointed run had it.
 The spin-up was forced with 1958-2018 JRA55 and checkpointed every 360 days, so checkpoints fall on different dates in each cycle; by default only the last cycle is searched (pass `cycle = n`, 0-based, for another).
 ```julia
 simulation = forced_ocean_simulation(grid)
@@ -161,15 +161,15 @@ I have been requesting 8 CPUs with 16G of memory each (probably excessive) and r
 
 # Spun-up configurations
 Spinup checkpoints are available on [Bouchet](https://docs.ycrc.yale.edu/clusters/bouchet/), if you would like access elsewhere we can share them (each one is ~4.5GiB).
-## NumericalOcean1-JRA55_v0.3.0
-As built by `forced_ocean_simulation(ORCA1(GPU()))` with default arguments from 0.3: the physics of the OAEMIP historical
+## Carbonanigans1-JRA55_v0.0.1
+As built by `forced_ocean_simulation(ORCA1(GPU()))` with default arguments: the physics of the OAEMIP historical
 runs, spun up under the JRA55-do 1958--1968 loop (4018 days). It is what `pickup_restart!` reads by default. It differs
-from `v0.2.0`, below, in the vertical grid (100 levels, was 70), the eddy closure (500 and 800 m² s⁻¹ without tapering,
+from `NumericalOcean1-JRA55_v0.2.0`, below, in the vertical grid (100 levels, was 70), the eddy closure (500 and 800 m² s⁻¹ without tapering,
 was 800 and 1200), the background diffusivity (1e-5 m² s⁻¹, was Henyey's), the bulk fluxes (Large and Yeager, was COARE),
 the melt water's heat content (none) and the forcing loop (1958--1968, was 1958--2018).
 
 ## NumericalOcean1-JRA55_v0.2.0
-As built by `forced_ocean_simulation(ORCA1(GPU()))` with the default arguments of 0.2. It differs from `NumericalOcean1-JRA55_v0.1.0`
+As built by `forced_ocean_simulation(ORCA1(GPU()))` with the default arguments of NumericalOcean 0.2, as this package was called. It differs from `NumericalOcean1-JRA55_v0.1.0`
 (the defaults at the `v0.1.0` tag) in, among other things, the Redi diffusivity (1200 m² s⁻¹, was 800), the chlorophyll
 (the 1998–2010 SeaWiFS monthly climatology, was the year 2000) and the narrowed straits retuned towards observed transports.
 

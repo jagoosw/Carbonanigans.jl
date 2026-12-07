@@ -6,7 +6,7 @@ using Oceananigans.Units: days
 using NumericalEarth.EarthSystemModels: EarthSystemModel, components
 using NumericalEarth.DataWrangling: Metadata, native_times, all_dates, compute_native_date_range
 
-const OMIP_RESTART_DIR = Ref(on_bouchet ? "/nfs/roberts/pi/pi_ey239/js5256/NumericalOceanSpinups/NumericalOcean1-JRA55_v0.3.0" : "data/spinups")
+const OMIP_RESTART_DIR = Ref(on_bouchet ? "/nfs/roberts/pi/pi_ey239/js5256/NumericalOceanSpinups/Carbonanigans1-JRA55_v0.0.1" : "data/spinups")
 
 #####
 ##### Finding the checkpoint for a date
@@ -135,11 +135,11 @@ start_date = DateTime(1990, 1, 1), repeat_year = true)` starts from the spin-up'
 forcing's matching time of year.
 
 The checkpoints are `dir/prefix_iteration*.jld2`, written by a run forced by `MultiYearJRA55` from `restart_start_date`
-to `restart_end_date`, which it cycled every `cycle_length` seconds. The defaults are those of the `v0.3.0` spin-up:
+to `restart_end_date`, which it cycled every `cycle_length` seconds. The defaults are those of the `Carbonanigans1-JRA55_v0.0.1` spin-up:
 the 1958--1968 loop, cycled every 4018 days ([`forcing_period`](@ref), as `forced_ocean_simulation` phase-locks it).
 For the checkpoints of a run whose forcing inferred its own period pass
 `cycle_length = forcing_cycle_length(MultiYearJRA55(), restart_start_date, restart_end_date)` (21915 days + 3 hours
-for 1958--2018, the `v0.2.0` spin-up's). A checkpoint's date is that of the atmospheric
+for 1958--2018, the `NumericalOcean1-JRA55_v0.2.0` spin-up's). A checkpoint's date is that of the atmospheric
 forcing it was last forced with. Only checkpoints from `cycle` (0-based, default: the last cycle present) are considered.
 
 The new run's forcing is all phase-locked to the calendar, but in a checkpointed run with inferred periods only the

@@ -1,10 +1,10 @@
 # Forcing data
 
-To change the automatically configured data and output directories, change the value of `NumericalOcean.forcing_dir`, `NumericalOcean.restoring_dir`, `NumericalOcean.staging_dir`, `NumericalOcean.bgc_dir`, and `NumericalOcean.output_dir`.
+To change the automatically configured data and output directories, change the value of `Carbonanigans.forcing_dir`, `Carbonanigans.restoring_dir`, `Carbonanigans.staging_dir`, `Carbonanigans.bgc_dir`, and `Carbonanigans.output_dir`.
 They are `Ref`s, so you set them like
 
 ```julia
-NumericalOcean.bgc_dir[] = "~/bgc_data/"
+Carbonanigans.bgc_dir[] = "~/bgc_data/"
 ```
 
 `staging_dir` is only needed when you have a slow `forcing_dir`, so that data can be asynchronously loaded to a faster drive before it is needed.

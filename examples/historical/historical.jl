@@ -1,7 +1,7 @@
 # The script of the OAEMIP historical runs, as it was run from the OAEMIP repository (scripts/historical.jl there),
 # with this changed: what it took from OAEMIP's package and included from OAEMIP's scripts (the pickup of the output,
-# `transient_river_fluxes`, the ERA5 correction and its looped record time) it now takes from NumericalOcean; its
-# options are fixed at what the runs had; and its directories are NumericalOcean's. The paths it names as
+# `transient_river_fluxes`, the ERA5 correction and its looped record time) it now takes from Carbonanigans; its
+# options are fixed at what the runs had; and its directories are Carbonanigans's. The paths it names as
 # scripts/..., notes/... and src/... are OAEMIP's; of those scripts only historical_era5.jl and
 # historical_outputs.jl are here, beside it. See the README beside this file for what the directories have to hold.
 # In this form the script has been parsed, not run.
@@ -50,7 +50,7 @@
 # another run's is. A branch's replicate 1 and the main run's are the same experiment, and are the same numbers only
 # if two runs from one checkpoint reproduce each other.
 #
-# Each release is NumericalOcean's `GaussianInjection` (σ = 250 km, cut off at 3σ) as a forcing of its replicate's
+# Each release is Carbonanigans's `GaussianInjection` (σ = 250 km, cut off at 3σ) as a forcing of its replicate's
 # alkalinity. A release starts 0.25 to 0.75 days after its branch does: nothing here takes the two to be the same
 # time, only that the branch starts first (checked below).
 #
@@ -91,7 +91,7 @@
 # What is dated, and how it is kept from wrapping (Oceananigans' `Clamp()`: linear interpolation between a series'
 # nodes, its end values held outside them):
 #
-#   atmospheric CO₂   NumericalOcean's `GCBCO₂` (the record in this repository), deseasonalised, dated from the clock's zero, to a
+#   atmospheric CO₂   Carbonanigans's `GCBCO₂` (the record in this repository), deseasonalised, dated from the clock's zero, to a
 #                     month past the stage's end; replicate 2's is a constant (`pCO₂2`, which the gas exchange gives
 #                     replicate 2 in the place of `pCO₂`)
 #   deposition        `CESMDeposition` (src/cesm_aerosol_deposition.jl) over the stage's months, the years before
@@ -102,7 +102,7 @@
 #   rivers            the corrected RivR2O loads of 1901--2024 (the spin-up's files) as annual values at the middle
 #                     of each year, interpolated between; before the middle of 1900 the mean of 1901--1910 which the
 #                     spin-up had, from there to the middle of 1901 moving to 1901's; after the middle of 2024,
-#                     2024's. NumericalOcean's `RivR2OSurfaceFlux` cannot do this (its series always wraps and is
+#                     2024's. Carbonanigans's `RivR2OSurfaceFlux` cannot do this (its series always wraps and is
 #                     dated in 365-day years from 1 January of its first year), so the loads are read with its
 #                     `river_load_data` and given to its `RiverLoad` with these times (`transient_river_fluxes`).
 #                     The neritic CaCO₃ sink keeps the pattern of the spin-up's constant mean
@@ -131,13 +131,13 @@
 # The ERA5 stages need more than the others: historical_era5.jl loads CDSAPI.
 #
 # The only setting is STAGE (required): one of the names above. Everything else is what the runs had. The
-# directories are NumericalOcean's (`output_dir[]`, `bgc_dir[]`, `OMIP_RESTART_DIR[]`, which `auto_config_directories!`
+# directories are Carbonanigans's (`output_dir[]`, `bgc_dir[]`, `OMIP_RESTART_DIR[]`, which `auto_config_directories!`
 # sets): the stages are in <output_dir>/historical/<STAGE> and the spin-up's fixed phase, which STAGE=industrial
 # starts from, is <output_dir>/pi_spinup/fixed (examples/preindustrial_spinup).
 #
 #   julia --project --threads=4 --gcthreads=4,1 examples/historical/historical.jl   (async output and the prefetch need ≥ 2 threads)
 
-using NumericalOcean
+using Carbonanigans
 using NumericalEarth, Oceananigans, OceanBioME, Dates, CUDA
 using Oceananigans.Units
 using Oceananigans: prognostic_state, restore_prognostic_state!
@@ -166,7 +166,7 @@ import Oceananigans.Biogeochemistry: include_biogeochemistry_transitions
 
 include("historical_outputs.jl")
 
-# NumericalOcean computes every transition of this biogeochemistry in its own kernel, so none is included in the
+# Carbonanigans computes every transition of this biogeochemistry in its own kernel, so none is included in the
 # tracer tendency kernel (the fallback fails to compile for the GPU on Oceananigans 0.114: scripts/bgc_spinup.jl)
 @inline include_biogeochemistry_transitions(::DiscreteBiogeochemistry{<:NutrientsPlanktonDetritus}, ::Val) = false
 
@@ -231,7 +231,7 @@ stages = (industrial = (previous = nothing, clock_start = jra_clock_start - Day(
           oae03_era5 = era5_stage(:oae03, 1 + length(release_sites), 2003))
 
 "the date of `time` (s) on the clock of the stage `s`"
-stage_date(s, time) = s.clock_start + NumericalOcean.seconds_to_period(time)
+stage_date(s, time) = s.clock_start + Carbonanigans.seconds_to_period(time)
 
 releases = [(name = site.name, center = site.center, year = year, start_date = DateTime(year, 1, 1), replicate = 1 + n)
             for year in release_years for (n, site) in enumerate(release_sites)]
@@ -258,10 +258,10 @@ Symbol(stage) in keys(stages) || error("STAGE must be one of $(join(keys(stages)
 
 this_stage = stages[Symbol(stage)]
 
-output_root  = joinpath(NumericalOcean.output_dir[], "historical")
+output_root  = joinpath(Carbonanigans.output_dir[], "historical")
 output_dir   = joinpath(output_root, stage)
 previous_dir = isnothing(this_stage.previous) ? nothing : joinpath(output_root, string(this_stage.previous))
-fixed_dir    = joinpath(NumericalOcean.output_dir[], "pi_spinup", "fixed") # the spin-up's fixed phase
+fixed_dir    = joinpath(Carbonanigans.output_dir[], "pi_spinup", "fixed") # the spin-up's fixed phase
 
 wall_time_limit_hours = 70 # below the job file's 72 hours
 
@@ -288,7 +288,7 @@ leaving_main = !has_preindustrial && isnothing(stages[this_stage.previous].relea
 
 # the releases the stage's replicates are for, for the output, and those which are under way at some time in it
 stage_releases  = filter(release -> release.year == this_stage.release_year, releases)
-release_time(release) = NumericalOcean.period_to_seconds(release.start_date - clock_start_date) # s on this stage's clock
+release_time(release) = Carbonanigans.period_to_seconds(release.start_date - clock_start_date) # s on this stage's clock
 active_releases = filter(release -> release_time(release) < stop_time && release_time(release) + release_duration > start_time, stage_releases)
 
 # the forcing's span: the clock's zero is its start_date except in the industrial stage, which cycles the loop
@@ -301,8 +301,8 @@ stop_date ≤ end_date || error("$stage stops on $stop_date, after its forcing's
 
 # 4018 days for the loop; the climatologies cycle every mean year of the span (365.27 days for the loop, 365.24 for
 # 1958--2019, 365.33 for 2020--2025), in phase with the calendar at its start and its end
-forcing_cycle     = NumericalOcean.forcing_period(MultiYearJRA55(), start_date, end_date)
-climatology_cycle = NumericalOcean.climatology_period(forcing_cycle)
+forcing_cycle     = Carbonanigans.forcing_period(MultiYearJRA55(), start_date, end_date)
+climatology_cycle = Carbonanigans.climatology_period(forcing_cycle)
 
 this_stage.forcing == :loop && forcing_cycle != loop_days * days && error("the loop is $(forcing_cycle / days) days, not $loop_days")
 
@@ -375,14 +375,14 @@ neritic_sink_rate = burial.neritic_calcite_sink # mmol CaCO₃ s⁻¹
 ##### 12240 days, 186 days into its fourth cycle (6 July 1958), as scripts/pi_spinup.jl
 #####
 
-reset_dir   = NumericalOcean.OMIP_RESTART_DIR[] # the 1958--1968 physics loop
+reset_dir   = Carbonanigans.OMIP_RESTART_DIR[] # the 1958--1968 physics loop
 reset_time  = 12240days
 reset_phase = reset_day * days
 
 reset_time - 3 * loop_days * days == reset_phase || error("the reset state is not $reset_day days into its loop")
 
 reset_checkpoint = if stage in ("industrial", "jra")
-    reset_paths, reset_times = NumericalOcean.checkpoint_times(reset_dir, "orca_checkpoint")
+    reset_paths, reset_times = Carbonanigans.checkpoint_times(reset_dir, "orca_checkpoint")
     reset_index = findfirst(time -> abs(time - reset_time) < 1, reset_times)
     isnothing(reset_index) && error("no checkpoint with its clock at $(reset_time / days) days in $reset_dir (found $(reset_times ./ days) days)")
     reset_paths[reset_index]
@@ -391,7 +391,7 @@ else
 end
 
 #####
-##### The grid: eORCA1 with NumericalOcean's retuned straits and 100 levels
+##### The grid: eORCA1 with Carbonanigans's retuned straits and 100 levels
 #####
 
 grid = ORCA1(GPU())
@@ -440,14 +440,14 @@ iron_forcing = default_iron_forcing(grid, biogeochemistry;
 ##### The rivers: the corrected river files (scripts/rivers), at their dates. Every carbonate replicate has the same
 #####
 
-river_tracers = filter(tracer -> haskey(NumericalOcean.CORRECTED_RIVER_INPUTS, NumericalOcean.replicated_tracer(tracer)),
+river_tracers = filter(tracer -> haskey(Carbonanigans.CORRECTED_RIVER_INPUTS, Carbonanigans.replicated_tracer(tracer)),
                        required_biogeochemical_tracers(biogeochemistry))
 
 mean_river_years = 1901:1910 # the spin-up's rivers, held before 1901
 
 river_fluxes = transient_river_fluxes(grid, river_tracers;
-                                      river_inputs = NumericalOcean.CORRECTED_RIVER_INPUTS,
-                                      river_dir = NumericalOcean.corrected_river_directory(),
+                                      river_inputs = Carbonanigans.CORRECTED_RIVER_INPUTS,
+                                      river_dir = Carbonanigans.corrected_river_directory(),
                                       land, clock_start_date, mean_years = mean_river_years)
 
 # The neritic sink: the CaCO₃ the sediment cannot bury leaves the DIC and the alkalinity of every replicate at the
@@ -475,7 +475,7 @@ historical_co2 = GCBCO₂(GPU(); start_date = clock_start_date, end_date = stop_
 atmosphere_tracers = has_preindustrial ? (; pCO₂ = historical_co2, pCO₂2 = ConstantField(preindustrial_co2)) : (; pCO₂ = historical_co2)
 
 @info "Atmospheric CO₂: " * (has_preindustrial ? "replicate 2 $preindustrial_co2 ppm; the others " : "every replicate ") *
-      "$(NumericalOcean.gcb_co2_record), deseasonalised, from $clock_start_date"
+      "$(Carbonanigans.gcb_co2_record), deseasonalised, from $clock_start_date"
 
 # ERA5's atmosphere, radiation and corrections in the place of JRA55-do's
 era5_forcing = if this_stage.forcing == :era5
@@ -653,7 +653,7 @@ add_callback!(simulation, NaNChecker(fields = ocean.tracers[(:PO₄, :DIC1, :Fe,
 # the output asks the clock where the stage starts (which daily writers are already over). Every component's clock is
 # set, with the forcing's windows loaded there: with the coupled clock alone, `restore_physics!` below would compute
 # the fluxes at the stage's start from the forcing's windows at their own time zero
-NumericalOcean.set_restart_clock!(simulation.model, start_time)
+Carbonanigans.set_restart_clock!(simulation.model, start_time)
 
 # where the year boundaries (the averaging windows', scripts/historical_outputs.jl, and the checkpoints') are on this
 # stage's clock
@@ -732,7 +732,7 @@ leaving the main run, whose replicate 2 (the preindustrial CO₂) is not the bra
 """
 function replicated_tracer_state(saved, model_names; from_control = false)
     sources = map(model_names) do name
-        base = NumericalOcean.replicated_tracer(name) # DIC7 → DIC
+        base = Carbonanigans.replicated_tracer(name) # DIC7 → DIC
         replicated = base in (:DIC, :Alk) && base != name
 
         haskey(saved, name) && !(from_control && replicated) && return name
@@ -745,7 +745,7 @@ function replicated_tracer_state(saved, model_names; from_control = false)
     end
 
     unused = setdiff(keys(saved), sources)
-    from_control && (unused = filter(name -> NumericalOcean.replicated_tracer(name) ∉ (:DIC, :Alk), unused))
+    from_control && (unused = filter(name -> Carbonanigans.replicated_tracer(name) ∉ (:DIC, :Alk), unused))
     isempty(unused) || error("the checkpoint's tracers $unused are not the model's ($model_names)")
 
     copies = ["$name = $source" for (name, source) in zip(model_names, sources) if name != source]
@@ -800,12 +800,12 @@ function checkpoint_at(directory, prefix, time, name)
     isdir(directory) || error("the $name stage's directory $directory does not exist")
 
     # the stage may be running and writing one now (a branch starts while jra runs): a file which cannot be read is
-    # passed over, so `NumericalOcean.checkpoint_times`, which reads every one, is not used
+    # passed over, so `Carbonanigans.checkpoint_times`, which reads every one, is not used
     regex = Regex("^" * prefix * "_checkpoint_iteration[0-9]+\\.jld2\$")
     paths = [joinpath(directory, file) for file in readdir(directory) if occursin(regex, file)]
     times = map(paths) do path
         try
-            jldopen(file -> NumericalOcean.checkpointed_time(file["simulation/model/clock"]), path, "r")
+            jldopen(file -> Carbonanigans.checkpointed_time(file["simulation/model/clock"]), path, "r")
         catch
             @warn "Could not read the clock of $path (is it being written?): passed over"
             NaN
@@ -823,7 +823,7 @@ end
 
 "the latest checkpoint of the spin-up's fixed phase written at a reset: its path and model time"
 function fixed_checkpoint()
-    paths, times = NumericalOcean.checkpoint_times(fixed_dir, fixed_prefix * "_checkpoint")
+    paths, times = Carbonanigans.checkpoint_times(fixed_dir, fixed_prefix * "_checkpoint")
     since_reset(time) = abs(mod(time - reset_phase + forcing_cycle / 2, forcing_cycle) - forcing_cycle / 2)
     n = findlast(time -> since_reset(time) < 1, times)
     isnothing(n) && error("no checkpoint of $fixed_dir was written at a reset (model day 186 + 4018 n): $(times ./ days) days")
@@ -857,7 +857,7 @@ else
 
         # the two stages' clocks may differ, their dates may not: this stage's start on the clock of the one before,
         # which is that stage's end, or for a branch leaving the main run one of the days it leaves a checkpoint on
-        previous_time = NumericalOcean.period_to_seconds(stage_date(this_stage, start_time) - previous.clock_start)
+        previous_time = Carbonanigans.period_to_seconds(stage_date(this_stage, start_time) - previous.clock_start)
 
         previous_time == previous.stop_day * days || (leaving_main && previous_time / days in branch_days) ||
             error("$stage starts on $(stage_date(this_stage, start_time)), not where $(this_stage.previous) stops or leaves a checkpoint for it")
@@ -872,7 +872,7 @@ else
     isnothing(reset_checkpoint) || restore_physics!(simulation.model, reset_checkpoint)
 
     # every clock to the stage's start and iteration 0, and the forcing's windows loaded there
-    NumericalOcean.set_restart_clock!(simulation.model, start_time)
+    Carbonanigans.set_restart_clock!(simulation.model, start_time)
     simulation.initialized = false
 
     # the industrial stage's first loop drifts from this state

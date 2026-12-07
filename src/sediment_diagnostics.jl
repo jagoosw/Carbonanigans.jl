@@ -8,13 +8,13 @@ Add output writers for the `BurialSediment` of `simulation`'s ocean: maps of the
 (mmol P m⁻² s⁻¹, of the POP and the hard POP carried by the calcium carbonate) and floor flux, the calcium carbonate floor flux (mmol CaCO₃ m⁻² s⁻¹) and, for each carbonate system replicate,
 the calcium carbonate burial (mmol CaCO₃ m⁻² s⁻¹) and floor Ω_calcite (see [`sediment_diagnostics`](@ref)), and
 the global burial and floor fluxes (mmol s⁻¹) in double precision. Burial is positive out of the
-ocean. Call it alongside NumericalOcean's `oaemip_diagnostics!`, before its `checkpointer!`.
+ocean. Call it alongside Carbonanigans's `oaemip_diagnostics!`, before its `checkpointer!`.
 With `neritic_sink`, a `NeriticCalciteSink`, its global rate is also saved (`_bgc_neritic_sink_integrals`, mmol CaCO₃ s⁻¹).
 """
 function sediment_diagnostics!(simulation;
                                averaging_interval = 15days,
                                averaging_stride = 1,
-                               output_dir = NumericalOcean.output_dir[],
+                               output_dir = Carbonanigans.output_dir[],
                                filename_prefix = "omip",
                                file_splitting_interval = 360days,
                                neritic_sink = nothing,

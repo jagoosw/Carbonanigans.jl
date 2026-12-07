@@ -64,8 +64,8 @@ each of which is given the same flux, as with the rivers), as a `NamedTuple` of 
 those tracers' other surface fluxes.
 """
 function neritic_sink_fluxes(sink::NeriticCalciteSink, tracer_names)
-    flux(name) = NumericalOcean.replicated_tracer(name) == :Alk ? sink.alkalinity_flux : sink.carbon_flux
-    names = Tuple(name for name in tracer_names if NumericalOcean.replicated_tracer(name) in (:DIC, :Alk))
+    flux(name) = Carbonanigans.replicated_tracer(name) == :Alk ? sink.alkalinity_flux : sink.carbon_flux
+    names = Tuple(name for name in tracer_names if Carbonanigans.replicated_tracer(name) in (:DIC, :Alk))
 
     return NamedTuple{names}(map(name -> FluxBoundaryCondition(flux(name)), names))
 end

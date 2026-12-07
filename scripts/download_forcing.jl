@@ -1,4 +1,4 @@
-using NumericalOcean
+using Carbonanigans
 using Dates
 using Downloads: Downloads
 using Oceananigans: CPU
@@ -11,8 +11,8 @@ using WorldOceanAtlasTools
 
 ENV["DATADEPS_ALWAYS_ACCEPT"] = "true"
 
-forcing_dir       = NumericalOcean.forcing_dir[]
-climatology       = NumericalOcean.restoring_dir[]
+forcing_dir       = Carbonanigans.forcing_dir[]
+climatology       = Carbonanigans.restoring_dir[]
 sea_ice_date      = DateTime(1993, 1, 1)
 chlorophyll_dates = (DateTime(1998, 1, 1), DateTime(2010, 12, 1)) # the whole years of SeaWiFS, for its climatology
 
