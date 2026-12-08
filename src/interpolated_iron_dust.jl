@@ -17,6 +17,8 @@ import Oceananigans.OutputReaders: extract_field_time_series, update_field_time_
 OceanBioME's `IronDustDeposition` of the surface dust `series` (a 2D `FieldTimeSeries` on the model
 grid) as a forcing for `Fe`, with the time interpolation of `series` done once per update into a 2D
 field rather than in every cell of the `Fe` tendency kernel. `kwargs` are passed to `IronDustDeposition`.
+`surface_dust` is that 2D field (kg m⁻² s⁻¹): give one which something else reads, such as a
+`DustBallastedScavenging`'s, for both to see the same dust.
 
 Evaluated inline (`IronDustDepositionForcing(series)`), the time interpolation (a `mod` of the time,
 a search of `times` and two reads, in every thread) pushes the already heavy tracer tendency kernel
@@ -32,8 +34,7 @@ struct InterpolatedIronDust{S, T, D}
     deposition :: D # `IronDustDeposition` of the 2D surface dust field
 end
 
-function InterpolatedIronDust(series; kwargs...)
-    surface_dust = Field{Center, Center, Nothing}(series.grid)
+function InterpolatedIronDust(series; surface_dust = Field{Center, Center, Nothing}(series.grid), kwargs...)
     cpu_times = on_architecture(CPU(), series.times)
     dust = InterpolatedIronDust(series, cpu_times, IronDustDeposition(surface_dust; kwargs...))
     update_surface_dust!(dust, zero(eltype(cpu_times)))

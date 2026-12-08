@@ -4,7 +4,7 @@ As shown in `examples/1degree.jl`, the default configuration is an ocean--sea ic
 The model is initialised with WOA climatological temperature and salinity, and ECCO sea ice concentration and thickness.
 
 ```julia
-using NumericalOcean
+using Carbonanigans
 using NumericalEarth
 using Oceananigans
 using Oceananigans.Units

@@ -4,7 +4,6 @@ using Oceananigans.Biogeochemistry: biogeochemical_auxiliary_fields
 using Oceananigans.Grids: znodes, znode
 using Oceananigans.Utils: on_architecture
 using NumericalEarth.Diagnostics: MixedLayerDepthField
-using OMIPSimulations: AsyncJLD2Writer, FlushAsyncOutput, flush_output!
 using OMIPSimulations: zonal_volume_flux, meridional_volume_flux, zonal_tracer_transport, meridional_tracer_transport,
                        uu_at_ccc, vv_at_ccc, one_at_ccc
 using OceanBioME.Models.NutrientsPlanktonDetritusModels.PlanktonModels: community_productivity
@@ -47,7 +46,7 @@ function omip_diagnostics!(simulation;
                            surface_averaging_interval = 5days,
                            field_averaging_interval = 15days,
                            averaging_stride = 1,
-                           output_dir = NumericalOcean.output_dir[],
+                           output_dir = Carbonanigans.output_dir[],
                            filename_prefix = "omip",
                            file_splitting_interval = 360days,
                            async = false)
@@ -246,7 +245,7 @@ function oaemip_diagnostics!(simulation;
                              surface_averaging_interval = 5days,
                              field_averaging_interval = 15days,
                              averaging_stride = 1,
-                             output_dir = NumericalOcean.output_dir[],
+                             output_dir = Carbonanigans.output_dir[],
                              filename_prefix = "omip",
                              file_splitting_interval = 360days,
                              async = false)
@@ -368,7 +367,7 @@ output is written first.
 """
 function checkpointer!(simulation;
                        checkpoint_interval = 360days,
-                       output_dir = NumericalOcean.output_dir[],
+                       output_dir = Carbonanigans.output_dir[],
                        filename_prefix = "omip")
 
     simulation.output_writers[:checkpointer] = Checkpointer(simulation.model;

@@ -4,7 +4,6 @@
 *.jl.mem
 *.mem
 deps/deps.jl
-Manifest.toml
 
 # Swap files.
 *.swp
@@ -14,7 +13,6 @@ Manifest.toml
 docs/build
 docs/site
 docs/src/generated
-docs/Manifest.toml
 build
 
 # Model output
@@ -39,6 +37,7 @@ examples/OceanBioME_example_data
 # Benchmark output
 *.html
 *.json
+!.zenodo.json
 *.bson
 
 # Profiler output

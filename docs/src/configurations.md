@@ -1,7 +1,14 @@
 # Spun-up configurations
 
+## Carbonanigans1-JRA55_v0.0.1
+As built by `forced_ocean_simulation(ORCA1(GPU()))` with default arguments: the physics of the OAEMIP historical
+runs, spun up under the JRA55-do 1958--1968 loop (4018 days). It is what `pickup_restart!` reads by default. It differs
+from `NumericalOcean1-JRA55_v0.2.0`, below, in the vertical grid (100 levels, was 70), the eddy closure (500 and 800 m² s⁻¹ without tapering,
+was 800 and 1200), the background diffusivity (1e-5 m² s⁻¹, was Henyey's), the bulk fluxes (Large and Yeager, was COARE),
+the melt water's heat content (none) and the forcing loop (1958--1968, was 1958--2018).
+
 ## NumericalOcean1-JRA55_v0.2.0
-As built by `forced_ocean_simulation(ORCA1(GPU()))` with default arguments. It differs from `NumericalOcean1-JRA55_v0.1.0`
+As built by `forced_ocean_simulation(ORCA1(GPU()))` with the default arguments of NumericalOcean 0.2, as this package was called. It differs from `NumericalOcean1-JRA55_v0.1.0`
 (the defaults at the `v0.1.0` tag) in, among other things, the Redi diffusivity (1200 m² s⁻¹, was 800), the chlorophyll
 (the 1998–2010 SeaWiFS monthly climatology, was the year 2000) and the narrowed straits retuned towards observed transports.
 
