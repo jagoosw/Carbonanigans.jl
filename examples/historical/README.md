@@ -23,7 +23,7 @@ The directories are Carbonanigans's (`auto_config_directories!`); none of the fo
 
 | What | Where the script looks |
 |---|---|
-| the spin-up's fixed phase: its checkpoints and `burial_parameters.jld2` (`examples/preindustrial_spinup`) | `Carbonanigans.output_dir[]/pi_spinup/fixed` |
+| the spin-up's fixed phase: its checkpoints (`examples/preindustrial_spinup`) | `Carbonanigans.output_dir[]/pi_spinup/fixed` |
 | the physics reset state: the checkpoint at 12240 days of the JRA55-do 1958--1968 physics loop (`orca_checkpoint_iteration*.jld2`) | `Carbonanigans.OMIP_RESTART_DIR[]` |
 | JRA55-do, the salinity restoring and chlorophyll climatologies | `Carbonanigans.forcing_dir[]`, `restoring_dir[]` (see Forcing data in the docs) |
 | the corrected river loads, `r2o_river_inputs_1901_2024_p_total_alk_gems_poc_arctic` (built by `scripts/rivers`) | `Carbonanigans.bgc_dir[]` |

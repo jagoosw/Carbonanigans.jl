@@ -77,7 +77,8 @@ Keyword Arguments
 - `low_oxygen_limit`: the O₂ (mmol m⁻³) at and below which remineralisation, in the water and at the sea floor, takes
   no O₂, rising linearly to all of it at twice the limit (OceanBioME's `Oxygen`; default 5, MARBL's). `nothing`:
   no limit, and the O₂ can be driven below zero
-- `sediment`: default `BurialSediment(grid; calcite_saturation_threshold = 0.8)`
+- `sediment`: default a `BurialSediment` which buries CaCO₃ where the bottom water's Ω_calcite is above 0.8 and
+  whose organic burial has a half saturation of 0.98 mmol C m⁻² d⁻¹, which the runs' spin-up tuned to its rivers
 """
 function oaemip_biogeochemistry(grid;
                                 maximum_community_productivity = 10 / (360 * day),
@@ -105,7 +106,8 @@ function oaemip_biogeochemistry(grid;
                                 sink_particulate_iron = true,
                                 oxygen_phosphorus_ratio = 170.0,
                                 low_oxygen_limit = 5.0,
-                                sediment = BurialSediment(grid; calcite_saturation_threshold = 0.8))
+                                sediment = BurialSediment(grid; calcite_saturation_threshold = 0.8,
+                                                                particulate_burial_half_saturation = 0.98 / day))
     FT = eltype(grid)
 
     surface_PAR = PARFromShortwave(grid)

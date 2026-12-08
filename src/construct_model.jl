@@ -32,7 +32,8 @@ The defaults are the configuration of the OAEMIP historical runs' preindustrial 
 (e.g. [`oaemip_biogeochemistry`](@ref)) its tracers are given
 
 - `river_fluxes`: the mean loads of 1901--1910 of the corrected RivR2O files ([`default_river_fluxes`](@ref)), with
-  the `neritic_sink` (a `NeriticCalciteSink`, default `nothing`) added to them;
+  the `neritic_sink` added to them (a `NeriticCalciteSink` with the rivers' alkalinity's pattern, 7.467 Tmol CaCO₃
+  yr⁻¹ by default; `nothing` for none);
 - `iron_forcing`: CESM2's aerosol deposition of 1849 and the sedimentary iron source ([`default_iron_forcing`](@ref)),
   if it has `Fe`;
 - initial conditions from the BGCInit climatology, and a ligand tracer `Lig`, if it has one, 3 × `Fe`.
@@ -98,7 +99,7 @@ function forced_ocean_simulation(grid;
                                  boundary_conditions = NamedTuple(),
                                  coriolis = nothing,
                                  river_fluxes = default_river_fluxes(grid, biogeochemistry; land),
-                                 neritic_sink = nothing,
+                                 neritic_sink = default_neritic_sink(grid, river_fluxes),
                                  iron_forcing = :Fe ∈ required_biogeochemical_tracers(biogeochemistry) ?
                                                 default_iron_forcing(grid, biogeochemistry; climatology_cycle) : NamedTuple(),
                                  tracer_advection = tracer_advection_schemes(passive_tracers, biogeochemistry, time_discretization),

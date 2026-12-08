@@ -113,11 +113,9 @@
 #   The salinity restoring's and the chlorophyll's monthly climatologies cycle every mean year of the stage's forcing
 #   span in every stage: they are not dated.
 #
-# The biogeochemistry is the spin-up's best setup (notes/pi_spinup_state_2026-11-29.md), hard-wired below, with no
-# burial tuning and no Anderson acceleration: the organic burial's coefficient and half
-# saturation, the saturated calcite burial fraction and the neritic sink's rate are those the fixed phase had, in
-# the fixed phase's burial_parameters.jld2. They are in no checkpoint, so every job sets them: the file is copied into the
-# industrial stage's directory when that stage starts and from each stage's directory into the next one's.
+# The biogeochemistry is the spin-up's best setup (notes/pi_spinup_state_2026-11-29.md), which is
+# `oaemip_biogeochemistry`'s default, with no burial tuning: the organic burial's half saturation (0.98 mmol C m⁻² d⁻¹)
+# and the neritic sink's rate (7.467 Tmol yr⁻¹) are those the spin-up's fixed phase had, the package's defaults too.
 #
 # Each job stops itself on a checkpoint 70 hours into its run and the next carries on from the latest
 # checkpoint in the stage's directory, so submit the same line again until the log says the stage is complete; the
@@ -336,39 +334,9 @@ low_oxygen_limit = 5.0          # mmol m⁻³: remineralisation takes no O₂ at
 
 calcium_carbonate_base_length = 500.0 # m: the soft CaCO₃ dissolves over it × MARBL's factors with depth and at low O₂
 
-calcite_saturation_threshold = 0.8 # CaCO₃ is buried where the bottom water's Ω_calcite is above it, as the spin-up
-
 base_transfer_velocity = JRA55() # the gas transfer velocity scaled for JRA55-do's winds, in every stage
 
 preindustrial_co2 = 284.32 # ppm, the spin-up's: the CMIP6 value of 1 January 1850 (Orr et al. 2017, §2.3)
-
-#####
-##### The burial parameters and the neritic sink's rate, which the fixed phase of the spin-up had: in no checkpoint,
-##### so every job reads them, from a copy which is handed from stage to stage
-#####
-
-burial_parameters_file = joinpath(output_dir, "burial_parameters.jld2")
-
-if !isfile(burial_parameters_file)
-    source = joinpath(something(previous_dir, fixed_dir), "burial_parameters.jld2")
-    isfile(source) || error("no $source for the burial parameters: " *
-                            (stage == "industrial" ? "has the spin-up's fixed phase been run?" : "has the stage before been started?"))
-    cp(source, burial_parameters_file)
-    @info "Burial parameters copied from $source"
-end
-
-burial = jldopen(burial_parameters_file) do file
-    names = ("particulate_burial_coefficient", "particulate_burial_half_saturation", "saturated_calcite_burial_fraction", "neritic_calcite_sink")
-    all(name -> haskey(file, name), names) || error("$burial_parameters_file has not all of $(join(names, ", ")): is it a fixed phase's of the current scripts/pi_spinup.jl?")
-    NamedTuple{Symbol.(names)}(map(name -> Float64(file[name]), names))
-end
-
-neritic_sink_rate = burial.neritic_calcite_sink # mmol CaCO₃ s⁻¹
-
-@info "Sediment burial, fixed (from $burial_parameters_file): particulate burial coefficient $(burial.particulate_burial_coefficient), " *
-      "half saturation $(burial.particulate_burial_half_saturation * 86400) mmol C m⁻² d⁻¹, saturated calcite burial fraction " *
-      "$(burial.saturated_calcite_burial_fraction) where Ω_calcite > $calcite_saturation_threshold; the neritic CaCO₃ sink is " *
-      "$(neritic_sink_rate * 365 * 86400 / 1e15) Tmol yr⁻¹"
 
 #####
 ##### The reset state of the industrial stage's loop, and of the start of the record: the physics loop's checkpoint at
@@ -411,16 +379,11 @@ land = this_stage.forcing == :era5 ? era5_land(grid; start_date, end_date) :
                                      default_land(grid; start_date, end_date, time_indexing)
 
 #####
-##### The biogeochemistry: the spin-up's, with the burial parameters its fixed phase had
+##### The biogeochemistry: the spin-up's, with the burial parameters its fixed phase had (`oaemip_biogeochemistry`'s
+##### default sediment)
 #####
 
-# its parameters are `Ref`s read when the kernels are compiled for the device: set here, in every job
-sediment = BurialSediment(grid; calcite_saturation_threshold,
-                                particulate_burial_coefficient = burial.particulate_burial_coefficient,
-                                particulate_burial_half_saturation = burial.particulate_burial_half_saturation, # mmol C m⁻² s⁻¹
-                                saturated_calcite_burial_fraction = burial.saturated_calcite_burial_fraction)
-
-biogeochemistry = oaemip_biogeochemistry(grid; carbonate_replicates = replicate_count, sediment)
+biogeochemistry = oaemip_biogeochemistry(grid; carbonate_replicates = replicate_count)
 
 # The CESM2 CMIP6 aerosol deposition at its dates: the bioavailable iron into the top cell, the dust's iron dissolving
 # through the column, and the dust in the scavenging mass. The series' time zero is its first month, which has to be
@@ -451,11 +414,11 @@ river_fluxes = transient_river_fluxes(grid, river_tracers;
                                       land, clock_start_date, mean_years = mean_river_years)
 
 # The neritic sink: the CaCO₃ the sediment cannot bury leaves the DIC and the alkalinity of every replicate at the
-# surface, at the fixed phase's rate, where the spin-up's rivers bring their alkalinity (the pattern is the mean
+# surface, at the fixed phase's rate (the default), where the spin-up's rivers bring their alkalinity (the pattern is the mean
 # rivers', as it was when the rate was tuned, and does not follow the rivers through the years)
 climatological_river_fluxes = default_river_fluxes(grid, biogeochemistry; land, years = mean_river_years)
 
-neritic_sink = NeriticCalciteSink(grid, climatological_river_fluxes.Alk1.condition; rate = neritic_sink_rate)
+neritic_sink = NeriticCalciteSink(grid, climatological_river_fluxes.Alk1.condition)
 
 # The releases under way in this stage, each into its replicate's alkalinity at a constant rate from its start for
 # 365 days of the clock. One which is over, or not begun, has no forcing (each holds a 3-D field for its footprint)

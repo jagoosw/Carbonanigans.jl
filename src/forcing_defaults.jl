@@ -81,6 +81,22 @@ Adapt.adapt_structure(to, flux::SummedSurfaceFluxes) = SummedSurfaceFluxes(adapt
 @inline Oceananigans.BoundaryConditions.getbc(flux::SummedSurfaceFluxes, i, j, grid, clock, fields) =
     Oceananigans.BoundaryConditions.getbc(flux.first, i, j, grid, clock, fields) + Oceananigans.BoundaryConditions.getbc(flux.second, i, j, grid, clock, fields)
 
+"""
+    default_neritic_sink(grid, river_fluxes)
+
+A `NeriticCalciteSink` at its default rate with the pattern of the rivers' alkalinity in `river_fluxes` (constant
+fluxes, as `default_river_fluxes` gives), or `nothing` if they bring none.
+"""
+function default_neritic_sink(grid, river_fluxes)
+    n = findfirst(name -> replicated_tracer(name) == :Alk, keys(river_fluxes))
+    isnothing(n) && return nothing
+
+    flux = river_fluxes[n].condition
+    flux isa Field || throw(ArgumentError("the rivers' alkalinity flux is not a constant field: give `neritic_sink` its pattern"))
+
+    return NeriticCalciteSink(grid, flux)
+end
+
 with_neritic_sink(surface_fluxes, ::Nothing) = surface_fluxes
 
 function with_neritic_sink(surface_fluxes, neritic_sink)

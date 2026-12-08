@@ -19,7 +19,7 @@
 #   STAGE=industrial sbatch examples/historical/historical.sbatch
 #       14 loops of JRA55-do 1958--1968 from 1 July 1804, the physics reset every loop, two carbonate systems (the
 #       historical CO₂ and 284.32 ppm), from the latest checkpoint at a reset of the spin-up's fixed phase
-#       (examples/preindustrial_spinup) and its burial_parameters.jld2
+#       (examples/preindustrial_spinup)
 #   and the main run's other stages, two carbonate systems throughout:
 #   STAGE=jra    6 July 1958 to 1 January 2020, JRA55-do at its dates, with a checkpoint at the end of every year
 #   STAGE=era5   to 1 January 2026, ERA5 corrected onto JRA55-do
