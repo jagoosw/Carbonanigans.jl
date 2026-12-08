@@ -105,7 +105,8 @@ using Oceananigans.Utils: prettytime
 using Carbonanigans: mean_year, seconds_between # of Carbonanigans's `LoopedRecordTime`, as its ERA5 corrections
 
 era5_directory()        = joinpath(Carbonanigans.bgc_dir[], "ERA5")
-era5_correction_file()  = joinpath(Carbonanigans.bgc_dir[], "era5_jra55_correction_2000-2019.nc")
+era5_correction_file()  = Carbonanigans.download_forcing_data("era5_jra55_correction_2000-2019.nc", # 0.6 GB
+                                                              joinpath(Carbonanigans.bgc_dir[], "era5_jra55_correction_2000-2019.nc"))
 era5_window()           = 72 # hours of each ERA5 series held in memory
 era5_river_loop_years() = 10 # years of the end of the JRA55-do runoff looped after 2019
 

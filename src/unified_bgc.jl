@@ -73,7 +73,7 @@ const BGC_INIT_TRACERS = Dict(
 const BGC_INIT_2D_VARIABLES = Set([:soluble_iron_deposition, :dust_deposition])
 const BGC_INIT_SEASONAL_VARIABLES = Set([:dust_deposition])
 
-# `bgc_init.nc` is not downloadable; it is expected in `bgc_dir[]`
+# `bgc_init.nc` is in `bgc_dir[]`, downloaded (10 GB) from the Carbonanigans forcing data record if it is not there
 DataWrangling.default_download_directory(::BGCInitClimatology) = bgc_dir[]
 
 function DataWrangling.all_dates(::BGCInitClimatology, name)
@@ -152,7 +152,7 @@ function DataWrangling.conversion_units(metadata::BGCInitMetadata)
 end
 
 function DataWrangling.z_interfaces(metadata::BGCInitMetadata)
-    ds = NCDataset(joinpath(metadata.dir, "bgc_init.nc"))
+    ds = NCDataset(download_forcing_data("bgc_init.nc", joinpath(metadata.dir, "bgc_init.nc")))
     depth_centers = Float64.(ds["depth"][:])
     close(ds)
 
@@ -167,7 +167,7 @@ function DataWrangling.z_interfaces(metadata::BGCInitMetadata)
     return [-faces[N + 2 - k] for k in 1:N+1]
 end
 
-Downloads.download(metadata::BGCInitMetadata) = joinpath(metadata.dir, "bgc_init.nc")
+Downloads.download(metadata::BGCInitMetadata) = download_forcing_data("bgc_init.nc", joinpath(metadata.dir, "bgc_init.nc"))
 
 function DataWrangling.retrieve_data(metadatum::BGCInitMetadatum)
     path = metadata_path(metadatum)

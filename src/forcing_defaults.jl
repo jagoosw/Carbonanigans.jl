@@ -38,8 +38,6 @@ default_land(grid;
 ##### Rivers: the corrected RivR2O loads (scripts/rivers)
 #####
 
-corrected_river_directory() = joinpath(bgc_dir[], "r2o_river_inputs_1901_2024_p_total_alk_gems_poc_arctic")
-
 # PO₄ from DIP (IMAGE-GNM's total P), no river DOP or POP (the files' are zero), the POC into DIC with the DIC and
 # DOC, and the alkalinity from `Alk` (10⁶ mol yr⁻¹ → mmol s⁻¹)
 const CORRECTED_RIVER_INPUTS = merge(DEFAULT_RIVER_INPUTS,
@@ -128,14 +126,16 @@ dust_iron_forcing(dust, scavenging::DustBallastedScavenging) =
 
 The forcing of `Fe`, as `(; Fe = (...))`: the iron dissolving from the sinking `dust`, the bioavailable
 `surface_iron_flux` into the top cell (both CESM2's CMIP6 aerosol deposition of 1849, repeated every
-`climatology_cycle`, unless given: `CESMDeposition`) and the sedimentary source of `sediment_iron_file`. If the
+`climatology_cycle`, unless given: `CESMDeposition`) and the sedimentary source of `sediment_iron_file` (downloaded
+if it is not there: `download_forcing_data`). If the
 biogeochemistry's iron is scavenged by a `DustBallastedScavenging`, the dust it reads is this dust.
 """
 function default_iron_forcing(grid, biogeochemistry;
                               climatology_cycle = nothing,
                               dust = CESMDeposition(grid, :dust; year = 1849, time_indexing = Cyclical(climatology_cycle)),
                               surface_iron_flux = CESMDeposition(grid, :iron_flux; year = 1849, time_indexing = Cyclical(climatology_cycle)),
-                              sediment_iron_file = joinpath(bgc_dir[], "sediment_iron", "sediment_iron_all_depths.jld2"))
+                              sediment_iron_file = download_forcing_data("sediment_iron_all_depths.jld2",
+                                                                         joinpath(bgc_dir[], "sediment_iron", "sediment_iron_all_depths.jld2")))
 
     return (; Fe = (dust_iron_forcing(dust, iron_scavenging_scheme(biogeochemistry)),
                     SurfaceIronFlux(surface_iron_flux),

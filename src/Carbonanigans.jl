@@ -37,6 +37,7 @@ const output_dir = Ref(on_bouchet ? (joinpath("/nfs/roberts/pi/pi_ey239/", get(E
 
 include("forcing_cycles.jl")
 include("data_management.jl")
+include("forcing_data_record.jl")
 include("grids.jl")
 include("defaults.jl")
 include("unified_bgc.jl")

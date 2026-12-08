@@ -128,7 +128,7 @@ When you first load this package it will create directories `data/forcing_data`,
 When you run the model for the first time it is going to try and download the whole JRA55 surface dataset which is around 700GiB, it is probably best to have arranged for this before running `scripts/download_forcing.jl`. 
 Repeat year (1990) is much smaller, to use pass `jra55_dataset = RepeatYearJRA55()`.
 It is also sufficiently small to be fully loaded into GPU memory on a H100 if you pass `backend_size = 2920` which confers meaningful speed up.
-To use the biogeochemistry setup you will also need the initial biogeochemical fields (`bgc_init.nc`), the corrected river loads (built from [RivR2O](https://zenodo.org/records/14889524) by `scripts/rivers`) and the sedimentary iron source, none of which is downloaded: see the forcing data page of the documentation for what each is and how to get it.
+The biogeochemistry setup also needs the initial biogeochemical fields (`bgc_init.nc`, 10 GB), the corrected river loads and the sedimentary iron source, which are downloaded on first use from the [Carbonanigans v0.0.1 forcing data](https://doi.org/10.5281/zenodo.24958800) record on Zenodo: see the forcing data page of the documentation.
 
 ### On Bouchet
 If you are running on Bouchet the package will point to a predownloaded version of all the data, if you can not access it please email [me](mailto:jago.strong-wright@yale.edu).

@@ -33,17 +33,24 @@ Downloaded on first use, into the directories above:
 
 The Global Carbon Budget's atmospheric CO₂ record (`GCBCO₂`) is in this repository.
 
-Not downloaded: with a biogeochemistry, `forced_ocean_simulation` also needs, in `Carbonanigans.bgc_dir[]`,
+With a biogeochemistry, `forced_ocean_simulation` also downloads, into `Carbonanigans.bgc_dir[]`, the inputs which
+have no source of their own, from the [Carbonanigans v0.0.1 forcing data](https://doi.org/10.5281/zenodo.24958800)
+record on Zenodo, which describes how each was made and what to cite:
 
-| File | What it is | How to get it |
-|---|---|---|
-| `bgc_init.nc` | the initial biogeochemical fields: roms-tools' [UnifiedBGC](https://roms-tools.readthedocs.io/en/latest/datasets_overview.html#unified-bgc-dataset) with World Ocean Atlas 2023 oxygen and nutrients, GLODAPv2.2016b's preindustrial DIC, and the per-kg fields put on a volume with the model's reference density (1026 kg m⁻³) | not yet distributed: ask [Jago](mailto:jago.strong-wright@yale.edu) |
-| `r2o_river_inputs_1901_2024_p_total_alk_gems_poc_arctic/` | the corrected river loads | built from [RivR2O](https://zenodo.org/records/14889524), IMAGE-GNM and GEMS-GLORI by the three scripts of `scripts/rivers`, whose README lists every change |
-| `sediment_iron/sediment_iron_all_depths.jld2` | the sedimentary iron source after Moore and Braucher (2008), on the ORCA1 grid | not yet distributed: ask Jago |
+| File | What it is |
+|---|---|
+| `bgc_init.nc` (10 GB) | the initial biogeochemical fields: the [Unified BGC](https://roms-tools.readthedocs.io/en/latest/datasets_overview.html#unified-bgc-dataset) dataset of ROMS-Tools with World Ocean Atlas 2023 oxygen and nutrients, GLODAPv2.2016b's preindustrial DIC, and the per-kg fields put on a volume with the model's reference density (1026 kg m⁻³) |
+| `r2o_river_inputs_1901_2024_p_total_alk_gems_poc_arctic/` (2 GB, from `rivers.tar`) | the corrected river loads, built from [RivR2O](https://zenodo.org/records/14889524), IMAGE-GNM and GEMS-GLORI by the three scripts of `scripts/rivers`, whose README lists every change |
+| `sediment_iron/sediment_iron_all_depths.jld2` | the sedimentary iron source after Moore and Braucher (2008), on the ORCA1 grid |
+
+A file which is already there is not downloaded again, whatever is in it: an older `bgc_init.nc` in
+`Carbonanigans.bgc_dir[]` is used as it is.
 
 The OAEMIP examples (`examples/preindustrial_spinup`, `examples/historical`) need more, which their READMEs list: the
-physics spin-up they reset to (`Carbonanigans.OMIP_RESTART_DIR[]`), and for the stages after 2019 ERA5 (from the
-Copernicus Climate Data Store, with its credentials) and the ERA5 → JRA55-do correction file.
+physics spin-up they reset to (`Carbonanigans.OMIP_RESTART_DIR[]`; it and the states of the runs themselves are in the
+[Carbonanigans v0.0.1 checkpoints](https://doi.org/10.5281/zenodo.24959232) record, which is not downloaded), and for
+the stages after 2019 ERA5 (from the Copernicus Climate Data Store, with its credentials) and the ERA5 → JRA55-do
+correction file (downloaded from the forcing data record).
 
 ## On Bouchet
 

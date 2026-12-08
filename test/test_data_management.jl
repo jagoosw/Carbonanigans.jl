@@ -225,3 +225,24 @@ end
         end
     end
 end
+
+@testset "the forcing data record" begin
+    @test GO.forcing_data_url("bgc_init.nc") == "https://zenodo.org/api/records/24958800/files/bgc_init.nc/content"
+
+    # a file which is there is not downloaded
+    dir = mktempdir()
+    path = joinpath(dir, "sediment_iron_all_depths.jld2")
+    write(path, "here already")
+    @test GO.download_forcing_data("sediment_iron_all_depths.jld2", path) == path
+    @test read(path, String) == "here already"
+
+    # nor are the rivers, when their directory is there
+    saved = GO.bgc_dir[]
+    try
+        GO.bgc_dir[] = dir
+        mkdir(joinpath(dir, GO.CORRECTED_RIVER_DIRECTORY))
+        @test GO.corrected_river_directory() == joinpath(dir, GO.CORRECTED_RIVER_DIRECTORY)
+    finally
+        GO.bgc_dir[] = saved
+    end
+end
