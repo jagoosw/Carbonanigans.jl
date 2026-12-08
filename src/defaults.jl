@@ -1,4 +1,9 @@
 using Oceananigans.Units: minutes, days
+using Oceananigans.AbstractOperations: KernelFunctionOperation
+using Oceananigans.BoundaryConditions: fill_halo_regions!
+using Oceananigans.Fields: Field, compute!
+using Oceananigans.Grids: Center, Face, node
+using ClimaOcean: henyey_diffusivity
 
 function default_maximum_search_radius(grid)
     Nx, Ny, _ = size(grid)
@@ -36,6 +41,18 @@ default_momentum_advection(::ORCA1GRID, time_discretization) = WENOVectorInvaria
 
 default_eddy_closure(grid)        = nothing
 default_eddy_closure(::ORCA1GRID) = TriadIsopycnalSkewSymmetricDiffusivity(κ_skew = 500, κ_symmetric = 800)
+
+# ClimaOcean's `henyey_diffusivity` as a field, which spares the tracer tendency kernels a node lookup and a `sind`
+# on every vertical face of every tracer (from OMIPSimulations). It is not flat in x: on the tripolar grid latitude
+# varies along i north of the grid's bend.
+@inline henyey_diffusivityᶜᶜᶠ(i, j, k, grid) = henyey_diffusivity(node(i, j, k, grid, Center(), Center(), Face())..., 0)
+
+function henyey_diffusivity_field(grid)
+    κ = Field(KernelFunctionOperation{Center, Center, Nothing}(henyey_diffusivityᶜᶜᶠ, grid))
+    compute!(κ)
+    fill_halo_regions!(κ)
+    return κ
+end
 
 default_background_diffusivity(grid)        = VerticalScalarDiffusivity(κ = henyey_diffusivity_field(grid), ν = 3e-5)
 default_background_diffusivity(::ORCA1GRID) = VerticalScalarDiffusivity(κ = 1e-5, ν = 3e-5)

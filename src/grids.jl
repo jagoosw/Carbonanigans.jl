@@ -1,6 +1,6 @@
 # preset grids, but any other grid can be dropped in
 using KernelAbstractions: @kernel, @index
-using OMIPSimulations: omip_vertical_discretization
+using ClimaOcean: surface_refined_exponential_discretization
 using Oceananigans.Architectures: architecture
 using Oceananigans.Grids: OrthogonalSphericalShellGrid, RightFaceFolded, RightCenterFolded
 using Oceananigans.ImmersedBoundaries: ImmersedBoundaryGrid
@@ -62,7 +62,7 @@ const ORCA1_STRAITS = (lombok      = (longitude = 115.5, latitude = -8.5, width 
 
 # The vertical grid of the OAEMIP historical runs: 100 levels to 5500 m, 1.5 m at the surface, stretching by 7.49 % a
 # level to at most 100 m. `Nz` has to be the number of levels `z` has; the 70 levels of NumericalOcean 0.2 are
-# `Nz = 70, z = OMIPSimulations.omip_vertical_discretization(70, 5500; surface_grid_size = 1.5)`
+# `Nz = 70, z = ClimaOcean.surface_refined_exponential_discretization(70, 5500, 1.5)`
 function ORCA1(arch; Nz = 100,
                      z = ReferenceToStretchedDiscretization(extent = 5500,
                                                             constant_spacing = 1.5,
@@ -89,11 +89,10 @@ function ORCA1(arch; Nz = 100,
     return grid
 end
 
-function ORCA025(arch; Nz = 100, Δz_top = 1.5, depth = 5500, Δzmax = nothing,
+function ORCA025(arch; Nz = 100, Δz_top = 1.5, depth = 5500,
                      immersed_bottom = GridFittedBottom, minimum_depth = 20)
 
-    z_faces = omip_vertical_discretization(Nz, depth; surface_grid_size = Δz_top,
-                                                       maximum_grid_size = Δzmax)
+    z_faces = surface_refined_exponential_discretization(Nz, depth, Δz_top)
 
     grid = ORCAGrid(arch;
                     dataset = ORCAQuarter(),
@@ -109,11 +108,10 @@ function ORCA025(arch; Nz = 100, Δz_top = 1.5, depth = 5500, Δzmax = nothing,
     return grid
 end
 
-function ORCA12(arch; Nz = 100, Δz_top = 1.5, depth = 5500, Δzmax = nothing,
+function ORCA12(arch; Nz = 100, Δz_top = 1.5, depth = 5500,
                      immersed_bottom = GridFittedBottom, minimum_depth = 20)
 
-    z_faces = omip_vertical_discretization(Nz, depth; surface_grid_size = Δz_top,
-                                                       maximum_grid_size = Δzmax)
+    z_faces = surface_refined_exponential_discretization(Nz, depth, Δz_top)
 
     grid = ORCAGrid(arch;
                     dataset = ORCATwelfth(),

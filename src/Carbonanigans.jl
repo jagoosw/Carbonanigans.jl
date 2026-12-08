@@ -10,7 +10,7 @@ export auto_config_directories!,
        omip_diagnostics!, oaemip_diagnostics!, checkpointer!,
        add_output_writer!, flush_output!,
        AsyncJLD2Writer, FlushAsyncOutput, prepare_output_for_pickup!,
-       pickup_restart!,
+       pickup_restart!, NormalizeTotalWater,
        transient_river_fluxes, default_land, default_river_fluxes, default_iron_forcing, default_neritic_sink,
        LoopedRecordTime, ERA5JRA55Correction, ERA5AtmosphereCorrection, ERA5RadiationCorrection,
        oaemip_biogeochemistry,
@@ -50,6 +50,8 @@ include("light_attenuation.jl")
 include("mauna_loa.jl")
 include("gcb_co2.jl")
 include("alkalinity_injection.jl")
+include("total_water_normalization.jl")
+include("salinity_restoring.jl")
 include("construct_model.jl")
 include("async_output_writers.jl")
 include("diagnostics.jl")

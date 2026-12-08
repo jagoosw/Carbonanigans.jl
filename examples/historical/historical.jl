@@ -150,7 +150,6 @@ using Oceananigans.Biogeochemistry: required_biogeochemical_tracers
 using Oceananigans.Architectures: architecture
 using Statistics: mean
 using JLD2: jldopen
-using OMIPSimulations: νhb, salinity_surface_restoring, NormalizeTotalWater
 using ClimaSeaIce: IncrementalRemapping, ConductiveFlux, UniformThicknessDistribution
 using NumericalEarth.SeaIces: sea_ice_dynamics, default_snow_thermodynamics
 using NumericalEarth.EarthSystemModels: components

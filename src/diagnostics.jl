@@ -4,8 +4,8 @@ using Oceananigans.Biogeochemistry: biogeochemical_auxiliary_fields
 using Oceananigans.Grids: znodes, znode
 using Oceananigans.Utils: on_architecture
 using NumericalEarth.Diagnostics: MixedLayerDepthField
-using OMIPSimulations: zonal_volume_flux, meridional_volume_flux, zonal_tracer_transport, meridional_tracer_transport,
-                       uu_at_ccc, vv_at_ccc, one_at_ccc
+using ClimaOcean: zonal_volume_flux, meridional_volume_flux, zonal_tracer_transport, meridional_tracer_transport,
+                  u²ᶜᶜᶜ, v²ᶜᶜᶜ, unit_volume
 using OceanBioME.Models.NutrientsPlanktonDetritusModels.PlanktonModels: community_productivity
 using OceanBioME.Models.GasExchangeModel: surface_value
 using OceanBioME.Models.CarbonChemistryModel: silicate_concentration, phosphate_concentration
@@ -117,8 +117,8 @@ function omip_diagnostics!(simulation;
                      vo     = v,
                      wo     = w,
                      bo     = bop,
-                     uosq   = KernelFunctionOperation{Center, Center, Center}(uu_at_ccc, grid, u),
-                     vosq   = KernelFunctionOperation{Center, Center, Center}(vv_at_ccc, grid, v),
+                     uosq   = KernelFunctionOperation{Center, Center, Center}(u²ᶜᶜᶜ, grid, u),
+                     vosq   = KernelFunctionOperation{Center, Center, Center}(v²ᶜᶜᶜ, grid, v),
                      uvol   = KernelFunctionOperation{Face,   Center, Center}(zonal_volume_flux,      grid, u),
                      vvol   = KernelFunctionOperation{Center, Face,   Center}(meridional_volume_flux, grid, v),
                      uvolto = KernelFunctionOperation{Face,   Center, Center}(zonal_tracer_transport,      grid, u, T),
@@ -144,7 +144,7 @@ function omip_diagnostics!(simulation;
                        to_h  = Average(T,   dims = (1, 2)),
                        so_h  = Average(S,   dims = (1, 2)),
                        bo_h  = Average(bop, dims = (1, 2)),
-                       voco  = Integral(KernelFunctionOperation{Center, Center, Center}(one_at_ccc, grid)),
+                       voco  = Integral(KernelFunctionOperation{Center, Center, Center}(unit_volume, grid)),
                        soco  = Integral(S),
                        hoco  = Integral(T),
                        sivol = Integral(hi * ℵi),

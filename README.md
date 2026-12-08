@@ -21,14 +21,14 @@ This repo depends on un-released branches of Oceananigans, ClimaSeaIce, OceanBio
 julia> using Pkg
 
 julia> Pkg.add([PackageSpec(url="https://github.com/NumericalEarth/NumericalEarth.jl.git", rev="7bf7d1bf4bef5499bd0d0a3cf11c5a0ab1dc192c"),
-                PackageSpec(url="https://github.com/NumericalEarth/NumericalEarth.jl.git", rev="475239af6136de79865e56579d699791e17636ac", subdir="experiments/OMIPSimulations"),
+                PackageSpec(url="https://github.com/CliMA/ClimaOcean.jl.git", rev="ed3b4179d4f8191df21c19a34c037fbaf26a78b7"),
                 PackageSpec(url="https://github.com/Clima/Oceananigans.jl.git", rev="bcf12cd43063ea229b8b7b6f3e20e62ead813e41"),
                 PackageSpec(url="https://github.com/jagoosw/ClimaSeaIce.jl.git", rev="eb066d0dcc0ef3a0ba3afe298d36223bbc3612e6"),
                 PackageSpec(url="https://github.com/OceanBioME/OceanBioME.jl.git", rev="bd072bc8f955eaef5d12dcdb0fcd33a591e88a4d"),
                 PackageSpec(url="https://github.com/clima/SeawaterPolynomials.jl.git", rev="b0e4297d89772171574210c9fbdd7703f40450ba"),
                 PackageSpec(url="https://github.com/jagoosw/Carbonanigans.jl", rev="v0.0.1")])
 ```
-The branches have to be added first, in the same call or before `Carbonanigans`, because Pkg ignores the `[sources]` in Carbonanigans's `Project.toml` when it is installed as a package, and `OMIPSimulations` and some dependencies are not registered.
+The branches have to be added first, in the same call or before `Carbonanigans`, because Pkg ignores the `[sources]` in Carbonanigans's `Project.toml` when it is installed as a package, and `ClimaOcean` and some dependencies are not registered.
 This puts Oceananigans, OceanBioME and NumericalEarth in your project, so they can be used in scripts; you will also need to add CUDA to run on the GPU:
 ```console
 julia> Pkg.add("CUDA")
@@ -36,7 +36,7 @@ julia> Pkg.add("CUDA")
 Alternatively, clone this repo and use it as the project (`julia --project=. -e 'using Pkg; Pkg.instantiate()'`), where its `[sources]` are used directly.
 
 ### The versions of the OAEMIP historical runs
-The commits above (and in the `[sources]` of `Project.toml`) are those the OAEMIP historical runs were made with, except OceanBioME's, which is its `main`: the runs used `13e431ca2756a766f3991bfca9c79c7d9aae2224` (tagged `oaemip-historical-2026`). `Manifest-oaemip-historical.toml` is the manifest of the environment those runs resolved on the cluster, as it was there (Julia 1.12.5), and is the record of every other package's version. It is the manifest of the run scripts' project rather than of this package, so it lists Carbonanigans itself, and its `repo-url`s and `path`s for Oceananigans, ClimaSeaIce, OceanBioME, NumericalEarth and OMIPSimulations are the cluster's local clones of the repositories named above, at the same commits.
+The commits above (and in the `[sources]` of `Project.toml`) are those the OAEMIP historical runs were made with, except OceanBioME's, which is its `main`: the runs used `13e431ca2756a766f3991bfca9c79c7d9aae2224` (tagged `oaemip-historical-2026`), and ClimaOcean, which replaces the runs' `OMIPSimulations` (`experiments/OMIPSimulations` of NumericalEarth at `475239af6136de79865e56579d699791e17636ac`, tagged `oaemip-historical-2026-omipsimulations`). `Manifest-oaemip-historical.toml` is the manifest of the environment those runs resolved on the cluster, as it was there (Julia 1.12.5), and is the record of every other package's version. It is the manifest of the run scripts' project rather than of this package, so it lists Carbonanigans itself, and its `repo-url`s and `path`s for Oceananigans, ClimaSeaIce, OceanBioME, NumericalEarth and OMIPSimulations are the cluster's local clones of the repositories named above, at the same commits.
 ## Physics only setup
 As shown in `examples/1degree.jl`, the default configuration is an ocean-sea ice model model forced with JRA55 atmosphere and land, configured to setup (semi)-validated closures.
 The model is initialised with WOA climatology temperature and salinity, and ECCO sea ice concentration and thickness.
