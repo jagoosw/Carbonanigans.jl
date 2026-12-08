@@ -17,8 +17,8 @@ using Oceananigans.Fields: compute!
 # whenever the rate is set, so the step after sees the new rate with nothing recompiled. The rivers' own fluxes are
 # not touched: they stay what the rivers bring, in the tuning's target and in the saved river file.
 
-# the rate the OAEMIP historical runs' spin-up ended with: 7.467 Tmol CaCO₃ yr⁻¹ (of 365 days), in mmol s⁻¹
-const DEFAULT_NERITIC_SINK_RATE = 7.467e15 / (365 * 86400)
+# the rate the OAEMIP historical runs' spin-up ended with, mmol CaCO₃ s⁻¹: 7.467 Tmol yr⁻¹ (of 365 days)
+const DEFAULT_NERITIC_SINK_RATE = 2.3677750523224533e8
 
 struct NeriticCalciteSink{F}
             pattern :: F                       # m⁻²: the share of the sink in each column ÷ its area; integrates to 1

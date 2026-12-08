@@ -107,7 +107,7 @@ function oaemip_biogeochemistry(grid;
                                 oxygen_phosphorus_ratio = 170.0,
                                 low_oxygen_limit = 5.0,
                                 sediment = BurialSediment(grid; calcite_saturation_threshold = 0.8,
-                                                                particulate_burial_half_saturation = 0.98 / day))
+                                                                particulate_burial_half_saturation = 1.1342821882773497e-5)) # mmol C m⁻² s⁻¹
     FT = eltype(grid)
 
     surface_PAR = PARFromShortwave(grid)
