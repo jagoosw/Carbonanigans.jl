@@ -26,7 +26,7 @@ julia> Pkg.add([PackageSpec(url="https://github.com/NumericalEarth/NumericalEart
                 PackageSpec(url="https://github.com/jagoosw/ClimaSeaIce.jl.git", rev="eb066d0dcc0ef3a0ba3afe298d36223bbc3612e6"),
                 PackageSpec(url="https://github.com/OceanBioME/OceanBioME.jl.git", rev="13e431ca2756a766f3991bfca9c79c7d9aae2224"),
                 PackageSpec(url="https://github.com/clima/SeawaterPolynomials.jl.git", rev="b0e4297d89772171574210c9fbdd7703f40450ba"),
-                PackageSpec(url="https://github.com/jagoosw/GlobalOcean", rev="v0.1.0")])
+                PackageSpec(url="https://github.com/jagoosw/Carbonanigans.jl", rev="v0.0.1")])
 ```
 The branches have to be added first, in the same call or before `Carbonanigans`, because Pkg ignores the `[sources]` in Carbonanigans's `Project.toml` when it is installed as a package, and `OMIPSimulations` and some dependencies are not registered.
 This puts Oceananigans, OceanBioME and NumericalEarth in your project, so they can be used in scripts; you will also need to add CUDA to run on the GPU:

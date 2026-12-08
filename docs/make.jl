@@ -8,7 +8,7 @@ const FIGURES_DIR = joinpath(@__DIR__, "src", "assets", "figures")
 
 # Figures live in the `figures` branch of the documentation repository (where the site is also deployed),
 # rather than in this one, following Oceananigans' OceananigansDocumentation
-const DOCS_REPO = "github.com/jagoosw/NumericalOceanDocumentation.git"
+const DOCS_REPO = "github.com/jagoosw/CarbonanigansDocumentation.git"
 
 isdir(FIGURES_DIR) || run(`git clone --depth 1 --branch figures https://$DOCS_REPO $FIGURES_DIR`)
 
@@ -30,10 +30,10 @@ example_pages = ["Spin-up" => "generated/1degree_spinup.md",
 
 makedocs(sitename = "Carbonanigans",
          modules = [Carbonanigans],
-         repo = Remotes.GitHub("jagoosw", "Carbonanigans"),
+         repo = Remotes.GitHub("jagoosw", "Carbonanigans.jl"),
          format = Documenter.HTML(prettyurls = get(ENV, "CI", "false") == "true",
                                   edit_link = "main",
-                                  canonical = "https://jagoosw.github.io/NumericalOceanDocumentation/stable/",
+                                  canonical = "https://jagoosw.github.io/CarbonanigansDocumentation/stable/",
                                   size_threshold = nothing),
          pages = ["Home" => "index.md",
                   "Physics" => "physics.md",
@@ -46,7 +46,7 @@ makedocs(sitename = "Carbonanigans",
          # most of the internals are undocumented for now
          warnonly = [:missing_docs, :cross_references])
 
-deploydocs(repo = "github.com/jagoosw/NumericalOcean.git",
+deploydocs(repo = "github.com/jagoosw/Carbonanigans.jl.git",
            deploy_repo = DOCS_REPO,
            devbranch = "main",
            push_preview = true)

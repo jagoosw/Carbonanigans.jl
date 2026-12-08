@@ -37,6 +37,7 @@ examples/OceanBioME_example_data
 # Benchmark output
 *.html
 *.json
+!.zenodo.json
 *.bson
 
 # Profiler output

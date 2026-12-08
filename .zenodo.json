@@ -1,0 +1,25 @@
+{
+    "title": "Carbonanigans.jl",
+    "description": "Global ocean, sea ice and biogeochemistry configurations in Oceananigans, with the configuration of the OAEMIP historical simulations as the defaults. Formerly NumericalOcean.",
+    "upload_type": "software",
+    "creators": [
+        {
+            "name": "Strong-Wright, Jago"
+        }
+    ],
+    "keywords": [
+        "ocean modelling",
+        "ocean biogeochemistry",
+        "ocean alkalinity enhancement",
+        "OAEMIP",
+        "Oceananigans",
+        "Julia"
+    ],
+    "related_identifiers": [
+        {
+            "identifier": "10.5281/zenodo.24958800",
+            "relation": "isSupplementedBy",
+            "resource_type": "dataset"
+        }
+    ]
+}
