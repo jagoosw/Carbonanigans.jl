@@ -23,13 +23,13 @@ this repository:
 
 | What | Where the script looks |
 |---|---|
-| the physics reset state: the checkpoint at 12240 days of the JRA55-do 1958--1968 physics loop (`orca_checkpoint_iteration*.jld2`; in the checkpoints record below) | `Carbonanigans.OMIP_RESTART_DIR[]` |
+| the physics reset state: the checkpoint at 12240 days of the JRA55-do 1958--1968 physics loop (`orca_checkpoint_iteration*.jld2`; coming soon in the checkpoints record) | `Carbonanigans.OMIP_RESTART_DIR[]` |
 | JRA55-do, the salinity restoring and chlorophyll climatologies | `Carbonanigans.forcing_dir[]`, `restoring_dir[]` (see Forcing data in the docs) |
 
 Downloaded on first use, into `Carbonanigans.bgc_dir[]`: the initial biogeochemical fields, the corrected river loads,
 and the sedimentary iron source, from the
 [Carbonanigans v0.0.1 forcing data](https://doi.org/10.5281/zenodo.24958800) record, and CESM2's aerosol deposition,
-from NCAR. The checkpoints the runs made, to start from without repeating what came before, are in the
-[Carbonanigans v0.0.1 checkpoints](https://doi.org/10.5281/zenodo.24959232) record, which says where each goes.
+from NCAR. A record of the checkpoints the runs made, to start from without repeating what came before, is coming
+soon.
 
 The output is in `Carbonanigans.output_dir[]/pi_spinup/<PHASE>`.

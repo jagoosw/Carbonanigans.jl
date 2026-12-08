@@ -47,8 +47,8 @@ A file which is already there is not downloaded again, whatever is in it: an old
 `Carbonanigans.bgc_dir[]` is used as it is.
 
 The OAEMIP examples (`examples/preindustrial_spinup`, `examples/historical`) need more, which their READMEs list: the
-physics spin-up they reset to (`Carbonanigans.OMIP_RESTART_DIR[]`; it and the states of the runs themselves are in the
-[Carbonanigans v0.0.1 checkpoints](https://doi.org/10.5281/zenodo.24959232) record, which is not downloaded), and for
+physics spin-up they reset to (`Carbonanigans.OMIP_RESTART_DIR[]`; a record of it and of the states of the runs
+themselves is coming soon), and for
 the stages after 2019 ERA5 (from the Copernicus Climate Data Store, with its credentials) and the ERA5 → JRA55-do
 correction file (downloaded from the forcing data record).
 
