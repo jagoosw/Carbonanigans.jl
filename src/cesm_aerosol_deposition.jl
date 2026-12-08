@@ -98,10 +98,18 @@ DataWrangling.default_inpainting(::CESMAerosolMetadata) = nothing
 
 Base.size(::CESMAerosolDeposition, variable) = (288, 190, 1)
 
-# The file comes by Globus (notes/aerosol_deposition_download.md); it is only checked for here
+# NCAR's copy of the CESM input data (GDEX dataset d651077), 6.2 GB for the default file
+const CESM_AEROSOL_URL = "https://tds.gdex.ucar.edu/thredds/fileServer/files/d651077/cesmdata/inputdata/atm/cam/chem/trop_mozart_aero/aero/"
+
 function Downloads.download(metadata::CESMAerosolMetadata; kwargs...)
     path = metadata_path(first(metadata))
-    isfile(path) || throw(ArgumentError("$path is missing: see notes/aerosol_deposition_download.md"))
+
+    if !isfile(path)
+        mkpath(dirname(path))
+        @info "Downloading CESM2's CMIP6 aerosol deposition (6.2 GB) to $path..."
+        Downloads.download(CESM_AEROSOL_URL * basename(path), path; kwargs...)
+    end
+
     return path
 end
 
