@@ -24,7 +24,7 @@ julia> Pkg.add([PackageSpec(url="https://github.com/NumericalEarth/NumericalEart
                 PackageSpec(url="https://github.com/NumericalEarth/NumericalEarth.jl.git", rev="475239af6136de79865e56579d699791e17636ac", subdir="experiments/OMIPSimulations"),
                 PackageSpec(url="https://github.com/Clima/Oceananigans.jl.git", rev="bcf12cd43063ea229b8b7b6f3e20e62ead813e41"),
                 PackageSpec(url="https://github.com/jagoosw/ClimaSeaIce.jl.git", rev="eb066d0dcc0ef3a0ba3afe298d36223bbc3612e6"),
-                PackageSpec(url="https://github.com/OceanBioME/OceanBioME.jl.git", rev="13e431ca2756a766f3991bfca9c79c7d9aae2224"),
+                PackageSpec(url="https://github.com/OceanBioME/OceanBioME.jl.git", rev="bd072bc8f955eaef5d12dcdb0fcd33a591e88a4d"),
                 PackageSpec(url="https://github.com/clima/SeawaterPolynomials.jl.git", rev="b0e4297d89772171574210c9fbdd7703f40450ba"),
                 PackageSpec(url="https://github.com/jagoosw/Carbonanigans.jl", rev="v0.0.1")])
 ```

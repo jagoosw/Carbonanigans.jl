@@ -1,6 +1,6 @@
 name = "Carbonanigans"
 uuid = "284f8994-2080-4568-8d66-4adea85bd4b3"
-version = "0.0.1"
+version = "0.0.2"
 authors = ["Jago <jagostrongwright@gmail.com>"]
 
 [deps]
@@ -30,7 +30,7 @@ WorldOceanAtlasTools = "04f20302-f1b9-11e8-29d9-7d841cb0a64a"
 ClimaSeaIce = {rev = "eb066d0dcc0ef3a0ba3afe298d36223bbc3612e6", url = "https://github.com/jagoosw/ClimaSeaIce.jl.git"}
 NumericalEarth = {rev = "7bf7d1bf4bef5499bd0d0a3cf11c5a0ab1dc192c", url = "https://github.com/NumericalEarth/NumericalEarth.jl.git"}
 OMIPSimulations = {rev = "475239af6136de79865e56579d699791e17636ac", subdir = "experiments/OMIPSimulations", url = "https://github.com/NumericalEarth/NumericalEarth.jl.git"}
-OceanBioME = {rev = "13e431ca2756a766f3991bfca9c79c7d9aae2224", url = "https://github.com/OceanBioME/OceanBioME.jl.git"}
+OceanBioME = {rev = "bd072bc8f955eaef5d12dcdb0fcd33a591e88a4d", url = "https://github.com/OceanBioME/OceanBioME.jl.git"}
 Oceananigans = {rev = "bcf12cd43063ea229b8b7b6f3e20e62ead813e41", url = "https://github.com/Clima/Oceananigans.jl.git"}
 SeawaterPolynomials = {rev = "b0e4297d89772171574210c9fbdd7703f40450ba", url = "https://github.com/clima/SeawaterPolynomials.jl.git"}
 
@@ -50,7 +50,7 @@ KernelAbstractions = "0.9.43"
 NCDatasets = "0.14.15"
 NumericalEarth = "0.8.1"
 OMIPSimulations = "0.1.0"
-OceanBioME = "0.20.1, 0.21"
+OceanBioME = "0.22"
 Oceananigans = "0.114"
 SeawaterPolynomials = "0.4.0"
 Statistics = "1.11.5"

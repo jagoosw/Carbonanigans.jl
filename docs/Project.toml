@@ -15,7 +15,7 @@ ClimaSeaIce = {rev = "eb066d0dcc0ef3a0ba3afe298d36223bbc3612e6", url = "https://
 NumericalEarth = {rev = "7bf7d1bf4bef5499bd0d0a3cf11c5a0ab1dc192c", url = "https://github.com/NumericalEarth/NumericalEarth.jl.git"}
 Carbonanigans = {path = ".."}
 OMIPSimulations = {rev = "475239af6136de79865e56579d699791e17636ac", subdir = "experiments/OMIPSimulations", url = "https://github.com/NumericalEarth/NumericalEarth.jl.git"}
-OceanBioME = {rev = "13e431ca2756a766f3991bfca9c79c7d9aae2224", url = "https://github.com/OceanBioME/OceanBioME.jl.git"}
+OceanBioME = {rev = "bd072bc8f955eaef5d12dcdb0fcd33a591e88a4d", url = "https://github.com/OceanBioME/OceanBioME.jl.git"}
 Oceananigans = {rev = "bcf12cd43063ea229b8b7b6f3e20e62ead813e41", url = "https://github.com/Clima/Oceananigans.jl.git"}
 SeawaterPolynomials = {rev = "b0e4297d89772171574210c9fbdd7703f40450ba", url = "https://github.com/clima/SeawaterPolynomials.jl.git"}
 
