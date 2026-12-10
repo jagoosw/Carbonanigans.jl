@@ -50,7 +50,6 @@ using Oceananigans.TurbulenceClosures: TriadIsopycnalSkewSymmetricDiffusivity
 using Oceananigans.TurbulenceClosures.TKEBasedVerticalDiffusivities: CATKEMixingLength
 using Oceananigans.Biogeochemistry: required_biogeochemical_tracers
 using JLD2: ZstdFilter, jldsave, jldopen
-using OMIPSimulations: νhb, salinity_surface_restoring
 using ClimaSeaIce: IncrementalRemapping, ConductiveFlux, UniformThicknessDistribution
 using NumericalEarth.SeaIces: sea_ice_dynamics, default_snow_thermodynamics
 using NumericalEarth.EarthSystemModels: components

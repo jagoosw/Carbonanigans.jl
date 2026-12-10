@@ -21,14 +21,14 @@ This repo depends on un-released branches of Oceananigans, ClimaSeaIce, OceanBio
 julia> using Pkg
 
 julia> Pkg.add([PackageSpec(url="https://github.com/NumericalEarth/NumericalEarth.jl.git", rev="7bf7d1bf4bef5499bd0d0a3cf11c5a0ab1dc192c"),
-                PackageSpec(url="https://github.com/NumericalEarth/NumericalEarth.jl.git", rev="475239af6136de79865e56579d699791e17636ac", subdir="experiments/OMIPSimulations"),
+                PackageSpec(url="https://github.com/CliMA/ClimaOcean.jl.git", rev="ed3b4179d4f8191df21c19a34c037fbaf26a78b7"),
                 PackageSpec(url="https://github.com/Clima/Oceananigans.jl.git", rev="bcf12cd43063ea229b8b7b6f3e20e62ead813e41"),
                 PackageSpec(url="https://github.com/jagoosw/ClimaSeaIce.jl.git", rev="eb066d0dcc0ef3a0ba3afe298d36223bbc3612e6"),
-                PackageSpec(url="https://github.com/OceanBioME/OceanBioME.jl.git", rev="13e431ca2756a766f3991bfca9c79c7d9aae2224"),
+                PackageSpec(url="https://github.com/OceanBioME/OceanBioME.jl.git", rev="bd072bc8f955eaef5d12dcdb0fcd33a591e88a4d"),
                 PackageSpec(url="https://github.com/clima/SeawaterPolynomials.jl.git", rev="b0e4297d89772171574210c9fbdd7703f40450ba"),
                 PackageSpec(url="https://github.com/jagoosw/Carbonanigans.jl", rev="v0.0.1")])
 ```
-The branches have to be added first, in the same call or before `Carbonanigans`, because Pkg ignores the `[sources]` in Carbonanigans's `Project.toml` when it is installed as a package, and `OMIPSimulations` and some dependencies are not registered.
+The branches have to be added first, in the same call or before `Carbonanigans`, because Pkg ignores the `[sources]` in Carbonanigans's `Project.toml` when it is installed as a package, and `ClimaOcean` and some dependencies are not registered.
 This puts Oceananigans, OceanBioME and NumericalEarth in your project, so they can be used in scripts; you will also need to add CUDA to run on the GPU:
 ```console
 julia> Pkg.add("CUDA")
@@ -36,7 +36,7 @@ julia> Pkg.add("CUDA")
 Alternatively, clone this repo and use it as the project (`julia --project=. -e 'using Pkg; Pkg.instantiate()'`), where its `[sources]` are used directly.
 
 ### The versions of the OAEMIP historical runs
-The commits above (and in the `[sources]` of `Project.toml`) are those the OAEMIP historical runs were made with. `Manifest-oaemip-historical.toml` is the manifest of the environment those runs resolved on the cluster, as it was there (Julia 1.12.5), and is the record of every other package's version. It is the manifest of the run scripts' project rather than of this package, so it lists Carbonanigans itself, and its `repo-url`s and `path`s for Oceananigans, ClimaSeaIce, OceanBioME, NumericalEarth and OMIPSimulations are the cluster's local clones of the repositories named above, at the same commits.
+The commits above (and in the `[sources]` of `Project.toml`) are those the OAEMIP historical runs were made with, except OceanBioME's, which is its `main`: the runs used `13e431ca2756a766f3991bfca9c79c7d9aae2224` (tagged `oaemip-historical-2026`), and ClimaOcean, which replaces the runs' `OMIPSimulations` (`experiments/OMIPSimulations` of NumericalEarth at `475239af6136de79865e56579d699791e17636ac`, tagged `oaemip-historical-2026-omipsimulations`). `Manifest-oaemip-historical.toml` is the manifest of the environment those runs resolved on the cluster, as it was there (Julia 1.12.5), and is the record of every other package's version. It is the manifest of the run scripts' project rather than of this package, so it lists Carbonanigans itself, and its `repo-url`s and `path`s for Oceananigans, ClimaSeaIce, OceanBioME, NumericalEarth and OMIPSimulations are the cluster's local clones of the repositories named above, at the same commits.
 ## Physics only setup
 As shown in `examples/1degree.jl`, the default configuration is an ocean-sea ice model model forced with JRA55 atmosphere and land, configured to setup (semi)-validated closures.
 The model is initialised with WOA climatology temperature and salinity, and ECCO sea ice concentration and thickness.
@@ -78,7 +78,7 @@ If you `using OceanBioME` a `NumericalEarth` extension is loaded that automatica
 River loads are the 1901--1910 mean of the corrected RivR2O files (`scripts/rivers`), co-located with the land model river mouths.
 Iron comes from CESM2's CMIP6 aerosol deposition of 1849 (dissolving dust and a bioavailable surface flux) and a sedimentary source.
 BGC tracers are initialised from [UnifiedBGC](https://roms-tools.readthedocs.io/en/latest/datasets_overview.html#unified-bgc-dataset) from ROMS-tools.
-For example setting up an equivalent to the [MITgcm DIC package](https://mitgcm.readthedocs.io/en/latest/phys_pkgs/dic.html) which tracks $PO_4$, $Fe$, $DOP$, $DIC$, $Alk$ and $O_2$ with Mona Loa atmospheric $pCO_2$:
+For example setting up an equivalent to the [MITgcm DIC package](https://mitgcm.readthedocs.io/en/latest/phys_pkgs/dic.html) which tracks $PO_4$, $Fe$, $DOP$, $DIC$, $Alk$ and $O_2$ with Mauna Loa atmospheric $pCO_2$:
 ```julia
 using OceanBioME
 surface_PAR = PARFromShortwave(grid)
@@ -106,7 +106,7 @@ simulation = forced_ocean_simulation(grid;
 We have to use `PARFromShortwave` to get the downwelling radiation from the atmosphere component of the model and, since this model doesn't prognose phytoplankton, we have to use the chlorophyll climatology from the radiation model to attenuation the light through `PrescribedAttenuationPAR` with `PrescribedChlorophyllAttenuation`.
 
 ### Alkalinity release
-You can prescribe a Guassian alkalinity release following the OAEMIP protocol by adding a forcing:
+You can prescribe a Gaussian alkalinity release following the OAEMIP protocol by adding a forcing:
 ```julia
 alkalinity_release = GaussianInjection(grid, (-49.5, 0), 0.0; duration = 20days) # grid, center, start time; duration
 simulation = forced_ocean_simulation(grid;
@@ -114,7 +114,7 @@ simulation = forced_ocean_simulation(grid;
                                      atmosphere_tracers = (; pCO₂),
                                      jra55_dataset = RepeatYearJRA55(),
                                      start_date = DateTime(1990, 1, 1),
-                                     forcing = (; Alk2 = release))
+                                     forcing = (; Alk2 = alkalinity_release))
 ```
 Default is 1Tmol over 1 year in a 250km standard deviation patch cutoff at 3 standard deviations over the surface cells only.
 
@@ -124,18 +124,27 @@ They are [`Ref`s ](https://discourse.julialang.org/t/what-is-ref/47610) so you s
 `staging_dir` is only needed when you have a slow `forcing_dir` so that data can be asynchronously loaded to a faster drive before it is needed.
 
 ### Normally...
-When you first load this package it will create directories `data/forcing_data`, `data/climatology`, `data/output`, and `data/staging`.
+When you first load this package it creates the directories `data/forcing_data`, `data/climatology`, `data/caches` and `output/<USER>/output` under the directory julia was started in, and looks for the physics spin-up's checkpoints in `data/spinups`.
+These environment variables, read when the package is loaded, move them:
+
+| Variable | Sets | Default |
+|---|---|---|
+| `CARBONANIGANS_DATA_DIR` | the directory holding `forcing_data`, `climatology`, the biogeochemical inputs and the download caches | `data` |
+| `CARBONANIGANS_OUTPUT_DIR` | the output root: output goes to `<root>/<USER>/output` | `output` |
+| `CARBONANIGANS_RESTART_DIR` | the physics spin-up's checkpoints (`Carbonanigans.OMIP_RESTART_DIR[]`) | `<data>/spinups` |
+| `CARBONANIGANS_STAGING_DIR` | a fast drive to stage forcing data to (`Carbonanigans.staging_dir[]`) | `<data>/staging` |
+
+On a shared machine, point `CARBONANIGANS_DATA_DIR` at one copy of the data so that it is downloaded once.
 When you run the model for the first time it is going to try and download the whole JRA55 surface dataset which is around 700GiB, it is probably best to have arranged for this before running `scripts/download_forcing.jl`. 
 Repeat year (1990) is much smaller, to use pass `jra55_dataset = RepeatYearJRA55()`.
 It is also sufficiently small to be fully loaded into GPU memory on a H100 if you pass `backend_size = 2920` which confers meaningful speed up.
 The biogeochemistry setup also needs the initial biogeochemical fields (`bgc_init.nc`, 10 GB), the corrected river loads and the sedimentary iron source, which are downloaded on first use from the [Carbonanigans v0.0.1 forcing data](https://doi.org/10.5281/zenodo.24958800) record on Zenodo: see the forcing data page of the documentation.
 
-### On Bouchet
-If you are running on Bouchet the package will point to a predownloaded version of all the data, if you can not access it please email [me](mailto:jago.strong-wright@yale.edu).
-On Bouchet `staging_dir` will automatically configure to use the fast NVMe storage on the nodes and will be used if you pass `staging=true` to `forced_ocean_simulation` (although I have found this results in minimal performance gain).
+### Staging
+If `forcing_dir` is on a slow drive, pass `staging=true` to `forced_ocean_simulation` and set `CARBONANIGANS_STAGING_DIR` to a fast one, such as a compute node's local disk (although I have found this results in minimal performance gain).
 
 ## Restart files
-`pickup_restart!(simulation, date)` starts a simulation from the checkpoint of the OMIP spin-up (`orca_checkpoint_iteration*.jld2` in `Carbonanigans.OMIP_RESTART_DIR[]`, which points at the spin-up on Bouchet) whose forcing date is closest to `date`, and sets the model clock so the forcing is picked up where the checkpointed run had it.
+`pickup_restart!(simulation, date)` starts a simulation from the checkpoint of the OMIP spin-up (`orca_checkpoint_iteration*.jld2` in `Carbonanigans.OMIP_RESTART_DIR[]`) whose forcing date is closest to `date`, and sets the model clock so the forcing is picked up where the checkpointed run had it.
 The spin-up was forced with 1958-2018 JRA55 and checkpointed every 360 days, so checkpoints fall on different dates in each cycle; by default only the last cycle is searched (pass `cycle = n`, 0-based, for another).
 ```julia
 simulation = forced_ocean_simulation(grid)
@@ -154,13 +163,13 @@ Only the model state is restored: the iteration is reset to zero and output and 
 State not in the checkpoint (e.g. biogeochemical tracers when restarting from the physics-only spin-up) keeps the values it was initialised with.
 
 ## Performance
-Currently I get around 90 simulated years per day with the MITgcm BGC, and 140 simulated years per day with physics only on a H100 on Bouchet.
+Currently I get around 90 simulated years per day with the MITgcm BGC, and 140 simulated years per day with physics only on one H100.
 
 ## Miscellaneous
 I have been requesting 8 CPUs with 16G of memory each (probably excessive) and running julia with `--threads=4 --gcthreads=4,1` which helped performance a bit.
 
 # Spun-up configurations
-Spinup checkpoints are available on [Bouchet](https://docs.ycrc.yale.edu/clusters/bouchet/), if you would like access elsewhere we can share them (each one is ~4.5GiB).
+A record of the spin-up checkpoints is coming soon on Zenodo (each one is ~4.5GiB); until then, open an issue on the repository to ask for them.
 ## Carbonanigans1-JRA55_v0.0.1
 As built by `forced_ocean_simulation(ORCA1(GPU()))` with default arguments: the physics of the OAEMIP historical
 runs, spun up under the JRA55-do 1958--1968 loop (4018 days). It is what `pickup_restart!` reads by default. It differs

@@ -1,7 +1,6 @@
 using Oceananigans.Units
 using WorldOceanAtlasTools
-using OMIPSimulations: henyey_diffusivity_field, νhb, woa_to_teos10!, salinity_surface_restoring, NormalizeTotalWater,
-                       omip_progress_callback
+using ClimaOcean: biharmonic_viscosity, convert_to_teos10!, convert_to_absolute_salinity!, host_grid, OMIPProgress
 using Oceananigans.TurbulenceClosures: TriadIsopycnalSkewSymmetricDiffusivity
 using Oceananigans.Biogeochemistry: required_biogeochemical_tracers
 using Oceananigans.OutputReaders: Cyclical
@@ -11,7 +10,8 @@ using Oceananigans.Architectures: architecture
 using Oceananigans.TurbulenceClosures.TKEBasedVerticalDiffusivities: CATKEMixingLength
 using NumericalEarth.DataWrangling.SeaWiFS: SeaWiFSMonthly
 using NumericalEarth.DataWrangling.WOA: WOAClimatology
-using NumericalEarth.DataWrangling: ConservativeSurfaceFluxRestoringCallback
+using NumericalEarth.DataWrangling: SurfaceFluxRestoring, ConservativeSurfaceFluxRestoring, ConservativeSurfaceFluxRestoringCallback
+using Oceananigans.Operators: Δzᶜᶜᶜ
 using NumericalEarth.EarthSystemModels.InterfaceComputations: COARELogarithmicSimilarityProfile, ConvectiveGustiness,
                                                               WindDependentWaveFormulation, TemperatureDependentAirViscosity,
                                                               atmosphere_sea_ice_stability_functions,
@@ -80,7 +80,7 @@ function forced_ocean_simulation(grid;
                                                                              maximum_tke_diffusivity = 3, 
                                                                              negative_tke_damping_time_scale = 10),
                                  horizontal_viscosity = grid isa ORCA1GRID ? 
-                                                        HorizontalScalarBiharmonicDiffusivity(ν = νhb, discrete_form = true, parameters = 50days) :
+                                                        HorizontalScalarBiharmonicDiffusivity(ν = biharmonic_viscosity, discrete_form = true, parameters = 50days) :
                                                         nothing,
                                  closures = (vertical_closure, eddy_closure, horizontal_viscosity, background_diffusivity),
                                  salt_restoring = salinity_surface_restoring(grid, WOAMonthly(); 
@@ -183,7 +183,7 @@ function forced_ocean_simulation(grid;
     if T_and_S_initialisation_dataset isa WOAClimatology
         T_init = Field(Metadatum(:temperature; dir = restoring_dir[], dataset = T_and_S_initialisation_dataset), grid)
         S_init = Field(Metadatum(:salinity;    dir = restoring_dir[], dataset = T_and_S_initialisation_dataset), grid)
-        woa_to_teos10!(T_init, S_init)
+        convert_to_teos10!(T_init, S_init)
         set!(ocean.model, T=T_init, S=S_init)
     elseif !isnothing(T_and_S_initialisation_dataset)
         @warn "Initial temperature and salinity from $(nameof(typeof(T_and_S_initialisation_dataset))) are set without conversion, " *
@@ -228,7 +228,7 @@ function forced_ocean_simulation(grid;
     add_callback!(simulation, NormalizeTotalWater(model, Δt, nothing), IterationInterval(1))
 
     if !isnothing(progress_frequency)
-        add_callback!(simulation, omip_progress_callback(Ref(time_ns())), IterationInterval(progress_frequency); name = :progress)
+        add_callback!(simulation, OMIPProgress(), IterationInterval(progress_frequency); name = :progress)
     end
 
     return simulation

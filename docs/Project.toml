@@ -5,7 +5,7 @@ Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
 Literate = "98b081ad-f1c9-55d3-8b20-4c87d4299306"
 NumericalEarth = "904d977b-046a-4731-8b86-9235c0d1ef02"
 Carbonanigans = "284f8994-2080-4568-8d66-4adea85bd4b3"
-OMIPSimulations = "5ac3a3a1-7b1f-4d7e-9c5e-1e6c9d9b2a4d"
+ClimaOcean = "0376089a-ecfe-4b0e-a64f-9c555d74d754"
 OceanBioME = "a49af516-9db8-4be4-be45-1dad61c5a376"
 Oceananigans = "9e8cae18-63c1-5223-a75c-80ca9d6e9a09"
 SeawaterPolynomials = "d496a93d-167e-4197-9f49-d3af4ff8fe40"
@@ -14,8 +14,8 @@ SeawaterPolynomials = "d496a93d-167e-4197-9f49-d3af4ff8fe40"
 ClimaSeaIce = {rev = "eb066d0dcc0ef3a0ba3afe298d36223bbc3612e6", url = "https://github.com/jagoosw/ClimaSeaIce.jl.git"}
 NumericalEarth = {rev = "7bf7d1bf4bef5499bd0d0a3cf11c5a0ab1dc192c", url = "https://github.com/NumericalEarth/NumericalEarth.jl.git"}
 Carbonanigans = {path = ".."}
-OMIPSimulations = {rev = "475239af6136de79865e56579d699791e17636ac", subdir = "experiments/OMIPSimulations", url = "https://github.com/NumericalEarth/NumericalEarth.jl.git"}
-OceanBioME = {rev = "13e431ca2756a766f3991bfca9c79c7d9aae2224", url = "https://github.com/OceanBioME/OceanBioME.jl.git"}
+ClimaOcean = {rev = "ed3b4179d4f8191df21c19a34c037fbaf26a78b7", url = "https://github.com/CliMA/ClimaOcean.jl.git"}
+OceanBioME = {rev = "bd072bc8f955eaef5d12dcdb0fcd33a591e88a4d", url = "https://github.com/OceanBioME/OceanBioME.jl.git"}
 Oceananigans = {rev = "bcf12cd43063ea229b8b7b6f3e20e62ead813e41", url = "https://github.com/Clima/Oceananigans.jl.git"}
 SeawaterPolynomials = {rev = "b0e4297d89772171574210c9fbdd7703f40450ba", url = "https://github.com/clima/SeawaterPolynomials.jl.git"}
 

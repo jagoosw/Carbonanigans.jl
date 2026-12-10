@@ -10,7 +10,7 @@ export auto_config_directories!,
        omip_diagnostics!, oaemip_diagnostics!, checkpointer!,
        add_output_writer!, flush_output!,
        AsyncJLD2Writer, FlushAsyncOutput, prepare_output_for_pickup!,
-       pickup_restart!,
+       pickup_restart!, NormalizeTotalWater,
        transient_river_fluxes, default_land, default_river_fluxes, default_iron_forcing, default_neritic_sink,
        LoopedRecordTime, ERA5JRA55Correction, ERA5AtmosphereCorrection, ERA5RadiationCorrection,
        oaemip_biogeochemistry,
@@ -27,13 +27,14 @@ using NumericalEarth
 using OceanBioME
 using Oceananigans
 
-const on_bouchet = isdir("/nfs/roberts/pi/pi_ey239")
-const forcing_dir = Ref(on_bouchet ? "/nfs/roberts/pi/pi_ey239/js5256/OAEMIP/data/forcing_data" : "data/forcing_data")
-const restoring_dir = Ref(on_bouchet ? "/nfs/roberts/pi/pi_ey239/js5256/OAEMIP/data/climatology" : "data/climatology")
-const staging_dir = Ref(on_bouchet ? joinpath("/tmp", "jra55_" * get(ENV, "SLURM_JOB_ID", string(getpid()))) : "data/staging")
-const bgc_dir = Ref(on_bouchet ? "/nfs/roberts/pi/pi_ey239/js5256/OAEMIP/data" : "data")
-const output_dir = Ref(on_bouchet ? (joinpath("/nfs/roberts/pi/pi_ey239/", get(ENV, "USER", "no_user_this_should_error_as_long_as_no_one_makes_this_folder"), "output")) :
-                                    "data/output")
+# The directories data is read from and output is written to. These are the values without any configuration:
+# `auto_config_directories!`, which runs when the package is loaded, sets them from the environment variables
+# CARBONANIGANS_DATA_DIR, CARBONANIGANS_OUTPUT_DIR, CARBONANIGANS_RESTART_DIR and CARBONANIGANS_STAGING_DIR.
+const forcing_dir = Ref("data/forcing_data")
+const restoring_dir = Ref("data/climatology")
+const staging_dir = Ref("data/staging")
+const bgc_dir = Ref("data")
+const output_dir = Ref("output/output")
 
 include("forcing_cycles.jl")
 include("data_management.jl")
@@ -50,6 +51,8 @@ include("light_attenuation.jl")
 include("mauna_loa.jl")
 include("gcb_co2.jl")
 include("alkalinity_injection.jl")
+include("total_water_normalization.jl")
+include("salinity_restoring.jl")
 include("construct_model.jl")
 include("async_output_writers.jl")
 include("diagnostics.jl")

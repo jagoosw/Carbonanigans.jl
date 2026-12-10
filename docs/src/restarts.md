@@ -1,6 +1,6 @@
 # Restart files
 
-[`pickup_restart!`](@ref)`(simulation, date)` starts a simulation from the checkpoint of the OMIP spin-up (`orca_checkpoint_iteration*.jld2` in `Carbonanigans.OMIP_RESTART_DIR[]`, which points at the spin-up on Bouchet) whose forcing date is closest to `date`, and sets the model clock so the forcing is picked up where the checkpointed run had it.
+[`pickup_restart!`](@ref)`(simulation, date)` starts a simulation from the checkpoint of the OMIP spin-up (`orca_checkpoint_iteration*.jld2` in `Carbonanigans.OMIP_RESTART_DIR[]`) whose forcing date is closest to `date`, and sets the model clock so the forcing is picked up where the checkpointed run had it.
 
 The spin-up was forced with 1958--2018 JRA55 and checkpointed every 360 days, so checkpoints fall on different dates in each cycle; by default only the last cycle is searched (pass `cycle = n`, 0-based, for another).
 

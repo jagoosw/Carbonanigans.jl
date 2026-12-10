@@ -1,7 +1,28 @@
-function auto_config_directories!(prefix = ""; 
-                                  user = ENV["USER"],
-                                  output_root = on_bouchet ? "/nfs/roberts/pi/pi_ey239" : "output",
-                                  data_root = on_bouchet ? "/nfs/roberts/pi/pi_ey239/js5256/OAEMIP/data/" : "data",
+"""
+    auto_config_directories!(prefix = ""; kwargs...)
+
+Set the directories Carbonanigans reads data from and writes output to, and create them. It runs with no arguments
+when the package is loaded.
+
+Keyword Arguments
+=================
+
+- `data_root`: the directory holding `forcing_data` (`forcing_dir[]`), `climatology` (`restoring_dir[]`), the
+  biogeochemical inputs (`bgc_dir[]`) and the download `caches`. Default: the environment variable
+  `CARBONANIGANS_DATA_DIR`, or `data`.
+- `output_root` and `user`: the output goes to `output_root/user/output/prefix` (`output_dir[]`). Defaults: the
+  environment variable `CARBONANIGANS_OUTPUT_DIR`, or `output`, and the environment variable `USER`, or nothing.
+- `restart_directory`: where the physics spin-up's checkpoints are (`OMIP_RESTART_DIR[]`). Default: the environment
+  variable `CARBONANIGANS_RESTART_DIR`, or `data_root/spinups`.
+- `staging_directory`: a fast drive for forcing data to be staged to (`staging_dir[]`). Default: the environment
+  variable `CARBONANIGANS_STAGING_DIR`, or `data_root/staging`. It is not created until it is used.
+"""
+function auto_config_directories!(prefix = "";
+                                  user = get(ENV, "USER", ""),
+                                  output_root = get(ENV, "CARBONANIGANS_OUTPUT_DIR", "output"),
+                                  data_root = get(ENV, "CARBONANIGANS_DATA_DIR", "data"),
+                                  restart_directory = get(ENV, "CARBONANIGANS_RESTART_DIR", joinpath(data_root, "spinups")),
+                                  staging_directory = get(ENV, "CARBONANIGANS_STAGING_DIR", joinpath(data_root, "staging")),
                                   datadeps_always_accept = true)
 
     global ENV["DATADEPS_ALWAYS_ACCEPT"]        = "$(datadeps_always_accept)"
@@ -10,7 +31,9 @@ function auto_config_directories!(prefix = "";
 
     forcing_dir[] = joinpath(data_root, "forcing_data")
     restoring_dir[] = joinpath(data_root, "climatology")
-    bgc_dir[] = data_root 
+    bgc_dir[] = data_root
+    staging_dir[] = staging_directory
+    OMIP_RESTART_DIR[] = restart_directory
     output_dir[] = joinpath(output_root, user, "output", prefix)
 
     for d in (forcing_dir[], restoring_dir[], output_dir[],

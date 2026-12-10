@@ -9,12 +9,12 @@ using Oceananigans.Utils: launch!
 using KernelAbstractions: @kernel, @index
 using SeawaterPolynomials.TEOS10: θᴾ_from_Θ
 
-using OceanBioME: CarbonChemistry, ImplicitSinking, ExplicitSinking, ImplicitCalciumCarbonate, SimpleIron, floor_index_field
-using OceanBioME.Sediments: sinking_flux, vertical_advection_scheme
+using OceanBioME: CarbonChemistry, ImplicitSinking, ExplicitSinking, ImplicitCalciumCarbonate, SimpleIron
+using OceanBioME.Sediments: sinking_flux, vertical_advection_scheme, calculate_bottom_indices
 using OceanBioME.Models.CarbonChemistryModel: calcium_carbonate_saturation
 using OceanBioME.Models.NutrientsPlanktonDetritusModels: carbon_ratio, nitrogen_ratio, iron_ratio
 using OceanBioME.Models.NutrientsPlanktonDetritusModels.InorganicCarbonModels: hard_organic_ratio
-using OceanBioME.Models.NutrientsPlanktonDetritusModels.OxygenModels: ramp
+using OceanBioME.Models.NutrientsPlanktonDetritusModels.OxygenModels: oxygen_consumption_fraction
 
 import Oceananigans.Biogeochemistry: update_tendencies!, update_biogeochemical_state!
 
@@ -107,7 +107,7 @@ function BurialSediment(grid;
                           Ref(convert(FT, saturated_calcite_burial_fraction)),
                           Ref(convert(FT, iron_return_fraction)),
                           carbon_chemistry,
-                          floor_index_field(grid))
+                          calculate_bottom_indices(grid))
 end
 
 Adapt.adapt_structure(to, s::BurialSediment) =
@@ -278,7 +278,7 @@ end
         G_PO₄[i, j, kf] += Fr / Δr
         # with the O₂ model's low oxygen limit the remineralisation at the floor takes no O₂ where the bottom water has
         # none to spare, as in the water (the PO₄, DIC and alkalinity are released all the same)
-        G_O₂[i, j, kf] -= ramp(bgc.oxygen.low_oxygen_limit, O₂[i, j, kf]) * R_OP * Fr / Δr
+        G_O₂[i, j, kf] -= oxygen_consumption_fraction(bgc.oxygen.low_oxygen_limit, O₂[i, j, kf]) * R_OP * Fr / Δr
     end
 
     add_iron_tendency!(G_Fe, i, j, kf, grid, s, bgc, fields, F, Fr, particulate_iron_floor_flux, Δr)

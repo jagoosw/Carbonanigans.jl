@@ -130,7 +130,7 @@
 #
 # The only setting is STAGE (required): one of the names above. Everything else is what the runs had. The
 # directories are Carbonanigans's (`output_dir[]`, `bgc_dir[]`, `OMIP_RESTART_DIR[]`, which `auto_config_directories!`
-# sets): the stages are in <output_dir>/historical/<STAGE> and the spin-up's fixed phase, which STAGE=industrial
+# sets from the environment variables CARBONANIGANS_OUTPUT_DIR, CARBONANIGANS_DATA_DIR and CARBONANIGANS_RESTART_DIR): the stages are in <output_dir>/historical/<STAGE> and the spin-up's fixed phase, which STAGE=industrial
 # starts from, is <output_dir>/pi_spinup/fixed (examples/preindustrial_spinup).
 #
 #   julia --project --threads=4 --gcthreads=4,1 examples/historical/historical.jl   (async output and the prefetch need ≥ 2 threads)
@@ -150,7 +150,6 @@ using Oceananigans.Biogeochemistry: required_biogeochemical_tracers
 using Oceananigans.Architectures: architecture
 using Statistics: mean
 using JLD2: jldopen
-using OMIPSimulations: νhb, salinity_surface_restoring, NormalizeTotalWater
 using ClimaSeaIce: IncrementalRemapping, ConductiveFlux, UniformThicknessDistribution
 using NumericalEarth.SeaIces: sea_ice_dynamics, default_snow_thermodynamics
 using NumericalEarth.EarthSystemModels: components

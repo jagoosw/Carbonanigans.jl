@@ -21,15 +21,15 @@ and add the branches along with Carbonanigans:
 julia> using Pkg
 
 julia> Pkg.add([PackageSpec(url="https://github.com/NumericalEarth/NumericalEarth.jl.git", rev="7bf7d1bf4bef5499bd0d0a3cf11c5a0ab1dc192c"),
-                PackageSpec(url="https://github.com/NumericalEarth/NumericalEarth.jl.git", rev="475239af6136de79865e56579d699791e17636ac", subdir="experiments/OMIPSimulations"),
+                PackageSpec(url="https://github.com/CliMA/ClimaOcean.jl.git", rev="ed3b4179d4f8191df21c19a34c037fbaf26a78b7"),
                 PackageSpec(url="https://github.com/Clima/Oceananigans.jl.git", rev="bcf12cd43063ea229b8b7b6f3e20e62ead813e41"),
                 PackageSpec(url="https://github.com/jagoosw/ClimaSeaIce.jl.git", rev="eb066d0dcc0ef3a0ba3afe298d36223bbc3612e6"),
-                PackageSpec(url="https://github.com/OceanBioME/OceanBioME.jl.git", rev="13e431ca2756a766f3991bfca9c79c7d9aae2224"),
+                PackageSpec(url="https://github.com/OceanBioME/OceanBioME.jl.git", rev="bd072bc8f955eaef5d12dcdb0fcd33a591e88a4d"),
                 PackageSpec(url="https://github.com/clima/SeawaterPolynomials.jl.git", rev="b0e4297d89772171574210c9fbdd7703f40450ba"),
                 PackageSpec(url="https://github.com/jagoosw/Carbonanigans.jl", rev="v0.0.1")])
 ```
 
-The branches have to be added first, in the same call or before `Carbonanigans`, because Pkg ignores the `[sources]` in Carbonanigans's `Project.toml` when it is installed as a package, and `OMIPSimulations` and some dependencies are not registered.
+The branches have to be added first, in the same call or before `Carbonanigans`, because Pkg ignores the `[sources]` in Carbonanigans's `Project.toml` when it is installed as a package, and `ClimaOcean` and some dependencies are not registered.
 This puts Oceananigans, OceanBioME and NumericalEarth in your project, so they can be used in scripts; you will also need to add CUDA to run on the GPU:
 
 ```julia
@@ -50,6 +50,6 @@ Alternatively, clone the repository and use it as the project (`julia --project=
 
 ## Performance
 
-Currently we get around 90 simulated years per day with the MITgcm BGC, and 140 simulated years per day with physics only, on an H100 on Bouchet.
+Currently we get around 90 simulated years per day with the MITgcm BGC, and 140 simulated years per day with physics only, on one H100.
 
 We have been requesting 8 CPUs with 16 GB of memory each (probably excessive) and running Julia with `--threads=4 --gcthreads=4,1`, which helped performance a bit.

@@ -25,6 +25,7 @@ this repository:
 |---|---|
 | the physics reset state: the checkpoint at 12240 days of the JRA55-do 1958--1968 physics loop (`orca_checkpoint_iteration*.jld2`; coming soon in the checkpoints record) | `Carbonanigans.OMIP_RESTART_DIR[]` |
 | JRA55-do, the salinity restoring and chlorophyll climatologies | `Carbonanigans.forcing_dir[]`, `restoring_dir[]` (see Forcing data in the docs) |
+| ECCO4 sea ice, which `forced_ocean_simulation` sets before the checkpoint replaces it (needs NASA Earthdata credentials: `ECCO_USERNAME` and `ECCO_PASSWORD`) | `Carbonanigans.restoring_dir[]` |
 
 Downloaded on first use, into `Carbonanigans.bgc_dir[]`: the initial biogeochemical fields, the corrected river loads,
 and the sedimentary iron source, from the
