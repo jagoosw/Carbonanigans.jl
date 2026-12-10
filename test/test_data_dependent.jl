@@ -7,7 +7,7 @@ Opt-in tests that need real data. Enabled by environment variables:
                                  NumericalEarth cache if missing)
   CARBONANIGANS_SMOKE_TESTS=true   builds the full coupled model with `forced_ocean_simulation` on ORCA1 (CPU):
                                  needs JRA55 (repeat year), WOA, SeaWiFS, ECCO and bgc_init.nc in the directories
-                                 configured by `auto_config_directories!` (CARBONANIGANS_DATA_ROOT, default "data"
+                                 configured by `auto_config_directories!` (CARBONANIGANS_DATA_DIR, default "data"
                                  relative to the repo root)
 =#
 
@@ -80,7 +80,7 @@ end
 
 if RUN_SMOKE_TESTS
     @testset "forced_ocean_simulation smoke test (ORCA1, CPU)" begin
-        data_root = get(ENV, "CARBONANIGANS_DATA_ROOT", joinpath(REPO_DIR, "data"))
+        data_root = get(ENV, "CARBONANIGANS_DATA_DIR", joinpath(REPO_DIR, "data"))
         GO.auto_config_directories!("test"; user = get(ENV, "USER", "test"), data_root,
                                     output_root = mktempdir())
 

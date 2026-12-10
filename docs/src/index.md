@@ -50,6 +50,6 @@ Alternatively, clone the repository and use it as the project (`julia --project=
 
 ## Performance
 
-Currently we get around 90 simulated years per day with the MITgcm BGC, and 140 simulated years per day with physics only, on an H100 on Bouchet.
+Currently we get around 90 simulated years per day with the MITgcm BGC, and 140 simulated years per day with physics only, on one H100.
 
 We have been requesting 8 CPUs with 16 GB of memory each (probably excessive) and running Julia with `--threads=4 --gcthreads=4,1`, which helped performance a bit.

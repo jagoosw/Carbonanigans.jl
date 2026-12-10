@@ -13,7 +13,7 @@ end
 
 # Run `f` with the directory `Ref`s and the ENV variables `auto_config_directories!` touches restored afterwards
 function with_restored_config(f)
-    refs = (GO.forcing_dir, GO.restoring_dir, GO.staging_dir, GO.bgc_dir, GO.output_dir)
+    refs = (GO.forcing_dir, GO.restoring_dir, GO.staging_dir, GO.bgc_dir, GO.output_dir, GO.OMIP_RESTART_DIR)
     saved_refs = map(r -> r[], refs)
     env_names = ("DATADEPS_ALWAYS_ACCEPT", "NUMERICALEARTH_DATA_DIRECTORY", "DATADEPS_LOAD_PATH")
     saved_env = map(n -> get(ENV, n, nothing), env_names)
@@ -39,6 +39,8 @@ end
         @test GO.restoring_dir[] == joinpath(data_root, "climatology")
         @test GO.bgc_dir[]       == data_root
         @test GO.output_dir[]    == joinpath(output_root, "tester", "output", "run1")
+        @test GO.staging_dir[]   == joinpath(data_root, "staging")
+        @test GO.OMIP_RESTART_DIR[] == joinpath(data_root, "spinups")
 
         @test ENV["DATADEPS_ALWAYS_ACCEPT"] == "false"
         @test ENV["NUMERICALEARTH_DATA_DIRECTORY"] == joinpath(data_root, "caches")
@@ -53,6 +55,32 @@ end
         GO.auto_config_directories!(; user = "tester", data_root, output_root)
         @test rstrip(GO.output_dir[], '/') == joinpath(output_root, "tester", "output")
         @test ENV["DATADEPS_ALWAYS_ACCEPT"] == "true"
+
+        # the environment variables are the defaults, and the keywords override them
+        variables = ("CARBONANIGANS_DATA_DIR", "CARBONANIGANS_OUTPUT_DIR", "CARBONANIGANS_RESTART_DIR", "CARBONANIGANS_STAGING_DIR")
+        saved = map(n -> get(ENV, n, nothing), variables)
+        restart, staging = mktempdir(), joinpath(mktempdir(), "staging")
+
+        try
+            ENV["CARBONANIGANS_DATA_DIR"] = data_root
+            ENV["CARBONANIGANS_OUTPUT_DIR"] = output_root
+            ENV["CARBONANIGANS_RESTART_DIR"] = restart
+            ENV["CARBONANIGANS_STAGING_DIR"] = staging
+
+            GO.auto_config_directories!(; user = "tester")
+            @test GO.bgc_dir[] == data_root
+            @test rstrip(GO.output_dir[], '/') == joinpath(output_root, "tester", "output")
+            @test GO.OMIP_RESTART_DIR[] == restart
+            @test GO.staging_dir[] == staging
+            @test !isdir(staging) # not created until it is used
+
+            GO.auto_config_directories!(; user = "tester", restart_directory = "elsewhere")
+            @test GO.OMIP_RESTART_DIR[] == "elsewhere"
+        finally
+            foreach(variables, saved) do n, v
+                isnothing(v) ? delete!(ENV, n) : (ENV[n] = v)
+            end
+        end
     end
 end
 

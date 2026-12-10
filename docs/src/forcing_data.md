@@ -11,7 +11,17 @@ Carbonanigans.bgc_dir[] = "~/bgc_data/"
 
 ## Normally...
 
-When you first load this package it will create the directories `data/forcing_data`, `data/climatology`, `data/output`, and `data/staging`.
+When you first load this package it creates the directories `data/forcing_data`, `data/climatology`, `data/caches` and `output/<USER>/output` under the directory julia was started in, and looks for the physics spin-up's checkpoints in `data/spinups`.
+These environment variables, read when the package is loaded, move them:
+
+| Variable | Sets | Default |
+|---|---|---|
+| `CARBONANIGANS_DATA_DIR` | the directory holding `forcing_data`, `climatology`, the biogeochemical inputs and the download caches | `data` |
+| `CARBONANIGANS_OUTPUT_DIR` | the output root: output goes to `<root>/<USER>/output` | `output` |
+| `CARBONANIGANS_RESTART_DIR` | the physics spin-up's checkpoints (`Carbonanigans.OMIP_RESTART_DIR[]`) | `<data>/spinups` |
+| `CARBONANIGANS_STAGING_DIR` | a fast drive to stage forcing data to (`Carbonanigans.staging_dir[]`) | `<data>/staging` |
+
+On a shared machine, point `CARBONANIGANS_DATA_DIR` at one copy of the data so that it is downloaded once.
 When you run the model for the first time it will try to download the whole JRA55 surface dataset, which is around 700 GiB, so it is probably best to arrange for this before running, with `scripts/download_forcing.jl`.
 
 Repeat-year (1990) forcing is much smaller; to use it pass `jra55_dataset = RepeatYearJRA55()`.
@@ -52,7 +62,6 @@ themselves is coming soon), and for
 the stages after 2019 ERA5 (from the Copernicus Climate Data Store, with its credentials) and the ERA5 → JRA55-do
 correction file (downloaded from the forcing data record).
 
-## On Bouchet
+## Staging
 
-If you are running on Bouchet the package will point to a predownloaded copy of all the data; if you cannot access it please email [Jago](mailto:jago.strong-wright@yale.edu).
-On Bouchet `staging_dir` is automatically configured to use the fast NVMe storage on the nodes, and is used if you pass `staging = true` to [`forced_ocean_simulation`](@ref) (although this has given minimal performance gain).
+If `forcing_dir` is on a slow drive, pass `staging = true` to [`forced_ocean_simulation`](@ref) and set `CARBONANIGANS_STAGING_DIR` to a fast one, such as a compute node's local disk (although this has given minimal performance gain).

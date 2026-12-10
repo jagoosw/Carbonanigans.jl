@@ -5,7 +5,7 @@
 # JRA55 forcing. The release starts after 5 years and the run is 10 years long.
 #
 # It needs a GPU and the forcing, restart and BGC data (see [Forcing data](@ref)), so it is not run when the
-# documentation is built; the figures below are from a run on Bouchet.
+# documentation is built; the figures below are from an earlier run.
 #
 # ## Packages
 
